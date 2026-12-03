@@ -112,7 +112,9 @@ export function Home() {
     enabled: linked,
     staleTime: 5 * 60_000,
   });
-  const awaitingOtp = (orders.data ?? []).find(o => o.status === "awaiting_otp");
+  // An order the user must act on now: type the SMS code, or pay on the bank page.
+  const awaitingOtp = (orders.data ?? []).find(
+    o => o.status === "awaiting_otp" || o.status === "awaiting_payment");
   // The nearest valid ticket leaving today or tomorrow, Tashkent time.
   const trip = useMemo(() => {
     const today = tashkentDate(0), tomorrow = tashkentDate(1);
@@ -240,7 +242,7 @@ export function Home() {
   };
 
   const ordersActive = (orders.data ?? []).filter(o =>
-    ["reserving", "awaiting_otp", "paying"].includes(o.status)).length;
+    ["reserving", "awaiting_otp", "awaiting_payment", "paying"].includes(o.status)).length;
   // A returned ticket is still in eticket's active list; it is not a trip.
   const ticketCount = (tickets.data ?? []).filter(t => !t.returned && !isReservedLeg(t)).length;
 
@@ -294,7 +296,9 @@ export function Home() {
             <Clock width={20} height={20} strokeWidth={1.75} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-title-sm">SMS kodni kiriting</div>
+            <div className="text-title-sm">
+              {awaitingOtp.status === "awaiting_payment" ? "Joy band — to'lang" : "SMS kodni kiriting"}
+            </div>
             <div className="truncate text-caption text-on-primary/80">
               {awaitingOtp.train_number} · Vagon {awaitingOtp.car_number} · Joy{" "}
               {awaitingOtp.seat_numbers?.length ? awaitingOtp.seat_numbers.join(", ") : awaitingOtp.seat_number}

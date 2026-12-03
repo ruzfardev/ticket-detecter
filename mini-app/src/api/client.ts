@@ -152,6 +152,8 @@ export type SavedCard = {
 export type AutobuyOrderStatus =
   | "reserving"
   | "awaiting_otp"
+  /** Seats held; the user pays on Hamkorbank's page through `pay_url`. */
+  | "awaiting_payment"
   | "paying"
   | "paid"
   | "failed"
@@ -187,6 +189,8 @@ export type AutobuyOrder = {
   otp_attempts?: number;
   /** Set once eticket replied CONFIRMATION_PROCESSED — the code was taken. */
   otp_confirmed_at?: string | null;
+  /** Hamkorbank's payment page, while status is awaiting_payment. */
+  pay_url?: string | null;
 };
 
 export type PlansResponse = {

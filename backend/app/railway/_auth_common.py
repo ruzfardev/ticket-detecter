@@ -22,15 +22,18 @@ from cryptography.fernet import Fernet, InvalidToken
 from app.core.config import settings
 from app.core.errors import RailwayUnavailable
 
-BASE_URL = "https://eticket.railway.uz"
+# eticket's only working host. The old name, eticket.railway.uz, answers its
+# API with a 301 to this host or a 502 (seen from prod, 2026-12-03), so search,
+# the shared login and account linking all failed there. A token is only good
+# on the host that issued it: tokens from the old host get 401 here.
+BASE_URL = "https://eticket.uzrailpass.uz"
 CSRF_URL = f"{BASE_URL}/api/v1/csrf-token"
 LOGIN_URL = f"{BASE_URL}/api/v1/auth/login"
 
-# The same eticket site under its new name. It serves the same frontend and
-# the same v2 cabinet, and is the only host with the v3 order system (orders
-# placed since late September 2026). A token is only good on the host that
-# issued it — a railway.uz token gets 401 here and vice versa.
-CABINET_BASE_URL = "https://eticket.uzrailpass.uz"
+# The cabinet (v2 + v3 orders) has lived on this host since late September
+# 2026, while everything else was still on the old one. Both are one host now;
+# the name stays for the cabinet session, which keeps its own login.
+CABINET_BASE_URL = BASE_URL
 
 COMMON_HEADERS = {
     "Origin": BASE_URL,

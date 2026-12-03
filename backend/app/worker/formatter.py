@@ -64,7 +64,7 @@ def format_alert(
         )
 
     lines.append(_RULE)
-    lines.append('🔗 <a href="https://eticket.railway.uz/uz/home">eticket.railway.uz\'da olish</a>')
+    lines.append('🔗 <a href="https://eticket.uzrailpass.uz/uz/home">eticket.uzrailpass.uz\'da olish</a>')
     lines.append("<i>⚡️ Avto sotib olish yoqilgan bo'lsa, joy o'zi bron qilinadi.</i>")
     return "\n".join(lines)
 

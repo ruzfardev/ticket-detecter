@@ -133,11 +133,13 @@ async def on_orders(message: Message) -> None:
         return
 
     icon = {
-        "paid": "✅", "awaiting_otp": "⏳", "paying": "⏳", "reserving": "🔄",
+        "paid": "✅", "awaiting_otp": "⏳", "awaiting_payment": "💳",
+        "paying": "⏳", "reserving": "🔄",
         "failed": "❌", "expired": "⌛", "cancelled": "🚫",
     }
     label = {
         "paid": "To'landi", "awaiting_otp": "SMS kod kutilmoqda",
+        "awaiting_payment": "To'lov kutilmoqda",
         "paying": "Tekshirilmoqda", "reserving": "Bron qilinmoqda",
         "failed": "Xato", "expired": "Muddati o'tdi", "cancelled": "Bekor qilindi",
     }

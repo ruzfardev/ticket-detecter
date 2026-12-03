@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
-  AlertCircle, CalendarDays, Check, CheckCircle2, Clock, KeyRound, RefreshCw,
+  AlertCircle, CalendarDays, Check, CheckCircle2, Clock, CreditCard, KeyRound, RefreshCw,
   Train as TrainIcon, X, XCircle,
 } from "lucide-react";
 
@@ -85,6 +85,7 @@ function PrintedTicket({ train, car, seats, date }: {
 const STATUS_LABEL: Record<AutobuyOrderStatus, { text: string; tone: "muted"|"success"|"coral"|"outline" }> = {
   reserving:    { text: "Bron qilinmoqda",   tone: "outline" },
   awaiting_otp: { text: "SMS kod kutilmoqda", tone: "coral" },
+  awaiting_payment: { text: "To'lov kutilmoqda", tone: "coral" },
   paying:       { text: "To'lov ishlanmoqda", tone: "outline" },
   paid:         { text: "To'landi",          tone: "success" },
   failed:       { text: "Xato",              tone: "muted" },
@@ -97,7 +98,7 @@ export function OrderDetail() {
   const orderId = Number(id);
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { showConfirm } = useTelegram();
+  const { showConfirm, openLink } = useTelegram();
 
   const order = useQuery({
     queryKey: ["order", orderId],
@@ -114,7 +115,8 @@ export function OrderDetail() {
   const haptic = useHaptic();
 
   // Ticks every second between the 4 s polls, so the clock never jumps.
-  const awaiting = order.data?.status === "awaiting_otp";
+  const awaiting = order.data?.status === "awaiting_otp"
+    || order.data?.status === "awaiting_payment";
   const otpSecs = useCountdown(
     awaiting ? order.data?.seconds_until_expiry : null,
     order.dataUpdatedAt,
@@ -196,7 +198,7 @@ export function OrderDetail() {
     const was = prevStatus.current;
     prevStatus.current = status;
     if (status !== "paid" || !was || was === "paid") return;
-    if (!["reserving", "awaiting_otp", "paying"].includes(was)) return;
+    if (!["reserving", "awaiting_otp", "awaiting_payment", "paying"].includes(was)) return;
     setJustPaid(true);
     haptic.notify("success");
     const t = setTimeout(() => navigate("/orders", { replace: true }), 2800);
@@ -254,7 +256,7 @@ export function OrderDetail() {
     >
       {/* The deadline comes first: on this screen it is the only thing that
           is time-critical, so it must not sit below the order details. */}
-      {o.status === "awaiting_otp" && otpSecs !== null && (
+      {(o.status === "awaiting_otp" || o.status === "awaiting_payment") && otpSecs !== null && (
         <div
           role="timer"
           aria-live={otpUrgent ? "assertive" : "off"}
@@ -272,7 +274,11 @@ export function OrderDetail() {
             />
             <div className="min-w-0 flex-1">
               <div className="text-body-sm text-muted">
-                {otpOver ? "Vaqt tugadi" : "Telefoningizga kelgan kodni kiriting"}
+                {otpOver
+                  ? "Vaqt tugadi"
+                  : o.status === "awaiting_payment"
+                    ? "Joy band — bank sahifasida to'lang"
+                    : "Telefoningizga kelgan kodni kiriting"}
               </div>
               <div
                 className={cn(
@@ -407,6 +413,40 @@ export function OrderDetail() {
         </>
       )}
 
+      {o.status === "awaiting_payment" && (
+        <>
+          <p className="text-body-sm text-muted">
+            eticket bu buyurtma uchun to'lovni faqat Hamkorbank sahifasi orqali
+            qabul qiladi. Karta va SMS kodni o'sha sahifada kiriting — to'lov
+            o'tgach, chipta shu yerda o'zi tasdiqlanadi.
+          </p>
+          <StickyAction>
+            <div className="flex flex-col gap-2">
+              <Button
+                size="lg"
+                disabled={!o.pay_url || otpOver}
+                onClick={() => o.pay_url && openLink(o.pay_url)}
+              >
+                <CreditCard size={18} strokeWidth={1.75} />
+                To'lash
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={cancel.isPending}
+                onClick={async () => {
+                  if (await showConfirm("Buyurtmani bekor qilishni xohlaysizmi?")) {
+                    cancel.mutate();
+                  }
+                }}
+              >
+                <X size={16} strokeWidth={1.75} />
+                Buyurtmani bekor qilish
+              </Button>
+            </div>
+          </StickyAction>
+        </>
+      )}
+
       {o.status === "reserving" && (
         <div className="flex flex-col items-center gap-3 py-6">
           <Spinner />
@@ -447,7 +487,7 @@ export function OrderDetail() {
           {!justPaid && <CheckCircle2 className="h-12 w-12 text-coral" strokeWidth={1.5} />}
           <div className="text-title-md text-ink">Chipta sotib olindi!</div>
           <p className="text-body-sm text-muted text-center">
-            Chipta eticket.railway.uz akkountingizdagi
+            Chipta eticket.uzrailpass.uz akkountingizdagi
             "Mening yangi buyurtmalarim"da ko'rinadi.
           </p>
           <Button variant="secondary" onClick={() => navigate("/orders", { replace: true })}>

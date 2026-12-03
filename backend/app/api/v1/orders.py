@@ -83,7 +83,7 @@ async def start_manual(
                       and o.train_number == body.train_number
                       and o.car_number == body.car_number
                       and o.seat_number == body.seat_number
-                      and o.status in ("reserving","awaiting_otp","paying","paid")), None)
+                      and o.status in ("reserving","awaiting_otp","awaiting_payment","paying","paid")), None)
         if match:
             return {"order": match.to_dict()}
         raise autobuy_service.AutobuyConflict("Seat is already claimed")

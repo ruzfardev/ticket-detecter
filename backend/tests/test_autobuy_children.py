@@ -92,17 +92,20 @@ def test_payload_nests_children_the_way_the_site_does():
     assert passenger_body(_p("Solo"))["children"] == []
 
 
-def test_create_order_sends_only_adults_top_level_but_all_seats():
+def test_create_order_gives_every_seat_its_own_v3_ticket():
+    # v3 has no passenger tree: the minor filed under the adult for the old
+    # create is a ticket of their own in a v3 reserve.
     adult, kid = _p("Adult"), _p("Kid")
     top = arrange_passengers([(adult, 30), (kid, 9)], [])
     client = RailwayUserClient.__new__(RailwayUserClient)
-    sent: list[dict] = []
+    client._user_id = 1
+    sent: list[tuple[str, dict]] = []
 
-    async def fake_post_text(url, payload):
-        sent.append(payload)
-        return '"UX77TEST"'
+    async def fake_post(url, payload, **_):
+        sent.append((url, payload))
+        return {"response": "UO77TEST"}
 
-    client._post_text = fake_post_text  # type: ignore[method-assign]
+    client._post = fake_post  # type: ignore[method-assign]
     args = CreateOrderArgs(
         railway_user_id="u1", railway_username="user", passengers=top,
         dep_code="2900000", arr_code="2900790", dep_date_dot="15.10.2026",
@@ -110,10 +113,10 @@ def test_create_order_sends_only_adults_top_level_but_all_seats():
         car_type="Плацкартный", class_service="3П", seat_numbers=[1, 2],
     )
     created = asyncio.run(client.create_order(args))
-    assert created.order_id == "UX77TEST"
-    item = sent[0]["orderItemRequest"][0]
-    assert [p["firstname"] for p in item["passengers"]] == ["Adult"]
-    assert item["passengers"][0]["children"][0]["firstname"] == "Kid"
-    assert item["route"]["seatNumbers"] == [1, 2]
-    assert item["route"]["requirements"]["seatsRange"] == "1-2"
-    json.dumps(sent[0])   # serialisable, no dataclasses leaked through
+    assert created.order_id == "UO77TEST"
+    url, body = sent[0]
+    assert url.endswith("/api/v3/universal-orders/reserve")
+    item = body["subItems"][0]
+    assert [t["passengerInfo"]["fullName"] for t in item["tickets"]] == ["X=Adult=", "X=Kid="]
+    assert item["reserveSeatRequirements"] == {"seatsRange": "1-2"}
+    json.dumps(body)   # serialisable, no dataclasses leaked through

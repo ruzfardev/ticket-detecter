@@ -103,7 +103,7 @@ export function Friends() {
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => openLink("https://eticket.railway.uz/uz/cabinet/passengers")}
+            onClick={() => openLink("https://eticket.uzrailpass.uz/uz/cabinet/passengers")}
           >
             <UserPlus size={16} strokeWidth={1.75} />
             eticket sahifasida qo'shish

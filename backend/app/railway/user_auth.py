@@ -229,10 +229,11 @@ async def get_or_refresh_for_user(pool: asyncpg.Pool, user_id: int) -> AuthHeade
 
 # ---- cabinet session (eticket.uzrailpass.uz) ----
 #
-# The purchased-tickets cabinet is read from the new host, the only one that
-# serves the v3 orders. Its token is useless on railway.uz, where auto-buy
-# still runs, so it is kept apart: in memory, per process, logged into on
-# demand with the stored credentials. Losing it on a restart costs one login.
+# The purchased-tickets cabinet keeps its own session: in memory, per process,
+# logged into on demand with the stored credentials. It was split off while
+# auto-buy still ran on the old railway.uz host; both use one host now, but a
+# separate session keeps cabinet reads from racing auto-buy's token refresh.
+# Losing it on a restart costs one login.
 
 _cabinet: dict[int, AuthHeaders] = {}
 _cabinet_locks: dict[int, asyncio.Lock] = {}
@@ -259,8 +260,8 @@ async def get_cabinet_auth(pool: asyncpg.Pool, user_id: int) -> AuthHeaders:
                 row["username"], decrypt(row["password_enc"]), CABINET_BASE_URL,
             )
         except RuntimeError as exc:
-            # Not flipping link_status here: railway.uz is the source of truth
-            # for the stored password, and it re-checks it on its own login.
+            # Not flipping link_status here: get_or_refresh_for_user owns that
+            # verdict and re-checks the password on its own login.
             logger.warning("railway_cabinet_login_failed", user_id=user_id,
                            reason=str(exc)[:120])
             raise RailwayLoginFailed("eticket cabinet login failed")

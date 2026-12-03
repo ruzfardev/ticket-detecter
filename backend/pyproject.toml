@@ -20,6 +20,8 @@ dependencies = [
 
     # HTTP client (railway.uz + telegram api)
     "httpx>=0.27.0",
+    # eticket's order-events socket (HamkorbankWebView pay links)
+    "websockets>=12.0",
 
     # Telegram bot
     "aiogram>=3.4.0",

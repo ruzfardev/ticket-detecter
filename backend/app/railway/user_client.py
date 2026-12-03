@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -27,13 +28,29 @@ from app.railway.user_auth import (
     RailwayAccountRequired,
     RailwayLoginFailed,
     drop_cabinet_session,
+    get_account,
     get_cabinet_auth,
     get_or_refresh_for_user,
+    resolve_railway_user_id,
 )
 
 
+# Cookies seeded from the stored cookie string belong to this host.
+_HOST = httpx.URL(BASE_URL).host
+
 FRIEND_LIST_URL = f"{BASE_URL}/api/v1/users/friend/list"
+# v1/v2 create are dead since the move to eticket.uzrailpass.uz: they answer
+# any body, even {}, with 200 and an empty string, and create nothing. The
+# site books through v3 reserve (EXPRESS) or hold + add-passenger-info
+# (SORBON trains, the ones with a trainId). Kept only to read old UX… orders.
 ORDERS_CREATE_URL = f"{BASE_URL}/api/v2/universal-orders/create"
+V3_RESERVE_URL = f"{BASE_URL}/api/v3/universal-orders/reserve"
+# Body {orderId, userId}; carries paymentId and the order's lifecycle. The v1
+# get below answers a v3 order (UO…) with an empty 200.
+V3_SNAPSHOT_URL = f"{BASE_URL}/api/v3/universal-orders/get-snapshot"
+V3_CANCEL_URL = f"{BASE_URL}/api/v3/universal-orders/cancel"
+V3_PAYMENT_END_URL = f"{BASE_URL}/api/v3/universal-orders/query/get/payment-end-time"
+V3_HOLD_END_URL = f"{BASE_URL}/api/v3/universal-orders/query/get/hold-end-time"
 ORDERS_GET_URL = f"{BASE_URL}/api/v1/universal-orders/get"
 ORDERS_END_TIME_URL = f"{BASE_URL}/api/v1/universal-orders/process/end-time"
 ORDERS_CANCEL_URL = f"{BASE_URL}/api/v1/universal-orders/cancel"
@@ -81,6 +98,17 @@ PAYME_PAY_URL = f"{BASE_URL}/api/v1/payme/pay-receipt"
 # /api/v1/payme/resend-code (which only appears in a loader-config list).
 PAYSYS_SUM_RESEND_URL = f"{BASE_URL}/api/v1/paysys-sum/resend-code"
 
+# HamkorbankWebView. Body {id: paymentSystemId, failedUrl, successUrl}; the
+# bank page's payUrl arrives only over the websocket (PREPARE_PAYMENT_SUCCEEDED).
+HAMKORBANK_WEBVIEW_PREPARE_URL = f"{BASE_URL}/api/v1/hamkorbank-web-view/prepare-payment"
+# eticket's own websocket. Plain JSON frames: send {group: <eticket userId>,
+# subscribe: 1}, then receive {status, state, data: {orderId, ...}, message}
+# for every order of that user. The site's states, in order: ORDER_CREATED,
+# PAYMENT_STARTED, SELECT_PAYMENT_SUCCEEDED (paymentSystemId, totalCost in
+# tiyins), PREPARE_PAYMENT_SUCCEEDED (payUrl); failures: ORDER_FAILED,
+# SELECT_PAYMENT_FAILED, PREPARE_PAYMENT_FAILED.
+EVENTS_WS_URL = BASE_URL.replace("https://", "wss://", 1) + "/ws"
+
 
 # --- Exceptions ---
 
@@ -98,6 +126,9 @@ class PaymentFailed(AppError):
 
 PAYMENT_TYPE_HAMKORBANK_HOLD = "HamkorbankHold"
 PAYMENT_TYPE_PAYME = "Payme"
+# The user pays on Hamkorbank's own page (a payUrl); the bot only gets them
+# there. Since Dec 2026 eticket offers national cards nothing else.
+PAYMENT_TYPE_HAMKORBANK_WEBVIEW = "HamkorbankWebView"
 SUPPORTED_PAYMENT_TYPES = {PAYMENT_TYPE_HAMKORBANK_HOLD, PAYMENT_TYPE_PAYME}
 
 
@@ -142,6 +173,12 @@ class CreateOrderArgs:
     car_type: str             # Cyrillic, e.g. 'Сидячий', 'Плацкартный'
     class_service: str        # e.g. '2Е', '3П'
     seat_numbers: list[int]   # one per passenger, same order
+    # v3 reserve also describes both ends of the trip, as the site does.
+    dep_name: str = ""
+    arr_name: str = ""
+    arr_date_dot: str | None = None   # 'DD.MM.YYYY'
+    arr_time: str | None = None       # 'HH:MM'
+    brand: str | None = None
 
 
 @dataclass(slots=True)
@@ -164,6 +201,13 @@ class DoPaymentResult:
 
 
 @dataclass(slots=True)
+class WebViewPayment:
+    pay_url: str              # Hamkorbank's page, acq-invoice.hamkorbank.uz
+    payment_system_id: str
+    amount_uzs: int | None    # totalCost arrives in tiyins
+
+
+@dataclass(slots=True)
 class OrderState:
     order_id: str
     end_life_time: str | None         # ISO timestamp
@@ -171,6 +215,8 @@ class OrderState:
     payment_id: str | None            # response.orderPaymentData.paymentId
     order_state: str | None           # e.g. 'ORDER_IN_PROCESS'
     raw: dict[str, Any]
+    # Seats eticket actually gave (v3 reserves by range, not by number).
+    seat_numbers: list[int] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -370,6 +416,190 @@ def passenger_body(p: PassengerArg, *, nested: bool = False) -> dict[str, Any]:
     }
 
 
+# ---- v3 booking (eticket.uzrailpass.uz) ----------------------------------
+#
+# Shapes copied from the site's own booking page (lazy chunk 12, Dec 2026:
+# buildReserveRequest / buildTickets / buildV3PassengerInfo) and checked
+# against the snapshot of a real v3 order: documentType stays the Cyrillic
+# code ('ПУ'), citizenship 'UZB', fullName 'Last=First=Middle', ISO birthday.
+
+V3_WEB_IP = "eticket.uzrailpass.uz"   # the site sends window.location.hostname
+V3_REGION_ID = "03"                   # the site sends "03" for everyone
+DISCOUNT_CHILD_FROM_5_TO_10 = "CHILD_FROM_5_TO_10"
+_V3_DISCOUNTS = {"STUDENT", "REGULAR", "PENSIONER", "DISABLED", "ELDERLY_ALONE",
+                 "MILITARY", "DEPUTY", "ELDERLY_ALONE_CARER"}
+
+# What eticket's `lifecycle` means to us. Only a value seen on a real paid
+# order is mapped to paid; everything else reads as still in process, never
+# as failed: a guessed failure is how a charged card was once reported as a
+# wrong code. An unpaid order is closed by the hold-expiry sweep, which checks
+# for a payment before it cancels anything.
+V3_LIFECYCLE_PAID = {"COMPLETED"}
+
+
+def _iso_date(dot: str | None) -> str | None:
+    """'DD.MM.YYYY' -> 'YYYY-MM-DD'."""
+    if not dot:
+        return None
+    d, m, y = dot.split(".")
+    return f"{y}-{m}-{d}"
+
+
+def _hms(hhmm: str | None) -> str | None:
+    if not hhmm:
+        return None
+    return hhmm if hhmm.count(":") == 2 else f"{hhmm}:00"
+
+
+def v3_passenger_info(p: PassengerArg, child: PassengerArg | None = None) -> dict[str, Any]:
+    discount = p.discount_type if p.discount_type in _V3_DISCOUNTS else DISCOUNT_REGULAR
+    return {
+        "fullName": "=".join(x.strip() for x in (p.lastname, p.firstname, p.midname)),
+        "documentId": p.doc_id,
+        "documentType": p.doc_type or "PASSPORT",
+        "gender": "FEMALE" if p.gender.upper().startswith("F") else "MALE",
+        "citizenship": p.citizenship or "UZB",
+        "birthday": _iso_date(p.birth_day),
+        "regionId": V3_REGION_ID,
+        # The site turns CHILD_* into REGULAR: age pricing goes by pricingMode.
+        "discountType": discount,
+        "referenceDocument": None,
+        "prefix": None,
+        "tariffCode": None,
+        "child": v3_passenger_info(child) if child else None,
+    }
+
+
+def v3_tickets(passengers: list[PassengerArg]) -> list[dict[str, Any]]:
+    """One ticket per seat. `passengers` is arrange_passengers' tree: adults
+    on top, lap children (CHILD_UNDER_5) and own-seat minors filed under them.
+    v3 has no tree: a lap child rides inside one adult's ticket as `child`,
+    and a minor with a seat is a ticket of their own."""
+    out: list[dict[str, Any]] = []
+    minors: list[PassengerArg] = []
+    for adult in passengers:
+        laps = [c for c in adult.children if c.discount_type == DISCOUNT_CHILD_UNDER_5]
+        minors += [c for c in adult.children if c.discount_type != DISCOUNT_CHILD_UNDER_5]
+        if len(laps) > 1:
+            raise OrderConflict("eticket allows one lap child per adult")
+        out.append(_v3_ticket(adult, laps[0] if laps else None))
+    out += [_v3_ticket(m) for m in minors]
+    return out
+
+
+def _v3_ticket(p: PassengerArg, lap: PassengerArg | None = None) -> dict[str, Any]:
+    if p.discount_type == DISCOUNT_CHILD_FROM_5_TO_10:
+        mode = "CHILD"
+    elif p.discount_type in _V3_DISCOUNTS and p.discount_type != DISCOUNT_REGULAR:
+        mode = "DISCOUNTED"
+    else:
+        mode = "FULL"
+    return {
+        "passengerInfo": v3_passenger_info(p, lap),
+        "pricingMode": mode,
+        "hasPatronymics": bool((p.midname or "").strip()),
+    }
+
+
+def v3_seat_requirements(car_type: str, seats: list[int]) -> dict[str, Any]:
+    """v3 reserves a range, not seat numbers: eticket picks len(tickets) seats
+    inside `seatsRange`. Asking for 1 and 3 is asking for 1-3, which also
+    holds 2, so in berth cars the berth level is pinned when every chosen
+    seat shares one (odd = lower, even = upper) — then 1-3 can only be 1+3."""
+    from app.railway.models import BERTH_TYPES, normalize_car_type
+    seats = sorted(int(x) for x in seats)
+    req: dict[str, Any] = {"seatsRange": f"{seats[0]}-{seats[-1]}"}
+    if normalize_car_type(car_type) in BERTH_TYPES:
+        if all(x % 2 == 1 for x in seats):
+            req["seatsBottom"] = len(seats)
+        elif all(x % 2 == 0 for x in seats):
+            req["seatsTop"] = len(seats)
+    return req
+
+
+def v3_web_customer(railway_user_id: str, username: str) -> dict[str, str]:
+    return {"id": railway_user_id, "username": username, "ip": V3_WEB_IP}
+
+
+def v3_reserve_body(args: CreateOrderArgs) -> dict[str, Any]:
+    return {
+        "channel": "WEB",
+        "orderKind": "RETAIL",
+        "paymentMode": "CARD",
+        "groupType": "INDIVIDUALS",
+        "orderType": "INDIVIDUAL",
+        "providerType": "EXPRESS",
+        "documentMode": "NAMED",
+        "subItems": [{
+            "trainInfo": {
+                "trainNumber": args.train_number,
+                "carNumber": args.car_number,
+                "carType": args.car_type,
+                "serviceClass": args.class_service,
+                "directionSequence": 1,
+                "brand": args.brand,
+            },
+            "departure": {
+                "code": args.dep_code,
+                "name": args.dep_name,
+                "date": _iso_date(args.dep_date_dot),
+                "time": _hms(args.dep_time),
+            },
+            "arrival": {
+                "code": args.arr_code,
+                "name": args.arr_name,
+                "date": _iso_date(args.arr_date_dot),
+                "time": _hms(args.arr_time),
+            },
+            "hasInsurance": False,
+            "hasCateringOrder": False,
+            "hasGreenTicket": False,
+            "reserveSeatRequirements": v3_seat_requirements(args.car_type, args.seat_numbers),
+            "tickets": v3_tickets(args.passengers),
+        }],
+        "webCustomer": v3_web_customer(args.railway_user_id, args.railway_username),
+    }
+
+
+def parse_v3_snapshot(order_id: str, data: dict[str, Any]) -> OrderState:
+    body = (data or {}).get("response") or {}
+    lifecycle = body.get("lifecycle")
+    amount = None
+    seats: list[int] = []
+    for item in body.get("items") or []:
+        if item.get("@type") not in ("ExpressItem", "SorbonItem"):
+            continue
+        for t in item.get("tickets") or []:
+            a = (t.get("tariff") or {}).get("amount")
+            if isinstance(a, (int, float)):
+                amount = int(amount or 0) + int(a)
+            try:
+                seats.append(int(t.get("seatNumber")))
+            except (TypeError, ValueError):
+                pass
+    if not body:
+        state = None
+    elif lifecycle in V3_LIFECYCLE_PAID:
+        state = "ORDER_COMPLETED_SUCCESSFULLY"
+    else:
+        state = "ORDER_IN_PROCESS"
+    return OrderState(
+        order_id=order_id,
+        end_life_time=None,
+        amount_uzs=amount,
+        payment_id=body.get("paymentId") or None,
+        order_state=state,
+        raw=data,
+        seat_numbers=sorted(seats),
+    )
+
+
+def is_v3_order(order_id: str) -> bool:
+    """v2 order ids start with UX; everything placed since the v3 cutover
+    (late Sept 2026) starts with UO."""
+    return not str(order_id).startswith("UX")
+
+
 def _decode_pdf(data: dict[str, Any]) -> bytes:
     b64 = (data or {}).get("pdf")
     if not b64:
@@ -381,6 +611,96 @@ def _decode_pdf(data: dict[str, Any]) -> bytes:
     if not blob.startswith(b"%PDF"):
         raise RailwayUnavailable("decoded payload is not a PDF")
     return blob
+
+
+class EticketEvents:
+    """eticket's order events for one user, as the site's websocket gets them.
+
+    Open it before the call whose outcome you wait for: frames are pushed
+    once, and on subscribe the socket may replay an old frame of another
+    order, so waits always match on orderId.
+    """
+
+    def __init__(self, group: str, cookie: str, user_agent: str) -> None:
+        self._group = group
+        self._headers = {"Origin": BASE_URL, "User-Agent": user_agent, "Cookie": cookie}
+        self._frames: list[dict[str, Any]] = []
+        self._arrived = asyncio.Event()
+        self._ws = None
+        self._reader: asyncio.Task | None = None
+
+    async def __aenter__(self) -> "EticketEvents":
+        import json
+
+        import websockets
+        try:
+            self._ws = await websockets.connect(
+                EVENTS_WS_URL, additional_headers=self._headers, open_timeout=15)
+            await self._ws.send(json.dumps({"group": self._group, "subscribe": 1}))
+        except Exception as exc:
+            raise RailwayUnavailable(f"eticket websocket: {exc}")
+        self._reader = asyncio.create_task(self._read())
+        return self
+
+    async def __aexit__(self, *exc) -> None:
+        if self._reader:
+            self._reader.cancel()
+        if self._ws is not None:
+            try:
+                await self._ws.close()
+            except Exception:
+                pass
+
+    async def _read(self) -> None:
+        import json
+        try:
+            async for raw in self._ws:
+                try:
+                    frame = json.loads(raw)
+                except ValueError:
+                    continue
+                if isinstance(frame, dict):
+                    self._frames.append(frame)
+                    self._arrived.set()
+        except Exception as exc:
+            logger.warning("eticket_ws_closed", error=str(exc)[:200])
+
+    def feed(self, frame: dict[str, Any]) -> None:
+        """For tests: a frame as if it came off the socket."""
+        self._frames.append(frame)
+        self._arrived.set()
+
+    async def wait_for(
+        self, order_id: str, state: str, *, fail: tuple[str, ...] = (),
+        timeout: float = 30.0,
+    ) -> dict[str, Any]:
+        """The `data` of the first frame for `order_id` in `state`; raises
+        PaymentFailed on a `fail` state or when nothing came in time."""
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + timeout
+        seen = 0
+        while True:
+            for frame in self._frames[seen:]:
+                data = frame.get("data") if isinstance(frame.get("data"), dict) else {}
+                if data.get("orderId") != order_id:
+                    continue
+                if frame.get("state") == state:
+                    return data
+                if frame.get("state") in fail:
+                    msg = frame.get("message")
+                    text = (msg.get("uz") or msg.get("ru")) if isinstance(msg, dict) else msg
+                    raise PaymentFailed(text or f"eticket: {frame.get('state')}",
+                                        {"state": frame.get("state")})
+            seen = len(self._frames)
+            left = deadline - loop.time()
+            if left <= 0:
+                raise PaymentFailed(f"eticket did not report {state} in time",
+                                    {"state": state})
+            self._arrived.clear()
+            try:
+                await asyncio.wait_for(self._arrived.wait(), left)
+            except asyncio.TimeoutError:
+                pass
 
 
 class RailwayUserClient:
@@ -401,6 +721,7 @@ class RailwayUserClient:
         self._pool = pool
         self._user_id = user_id
         self._jar: httpx.Cookies | None = None
+        self._railway_uid: str | None = None
 
     async def _prepare(self) -> tuple[httpx.Cookies, dict[str, str]]:
         """Return the shared cookie jar + fresh auth headers (Cookie stripped).
@@ -419,7 +740,7 @@ class RailwayUserClient:
                 if "=" in part:
                     k, _, v = part.partition("=")
                     if k.strip():
-                        self._jar.set(k.strip(), v.strip(), domain="eticket.railway.uz")
+                        self._jar.set(k.strip(), v.strip(), domain=_HOST)
         return self._jar, headers
 
     async def _post(self, url: str, payload: dict[str, Any],
@@ -448,7 +769,7 @@ class RailwayUserClient:
 
     async def _handle_status(self, r: httpx.Response, url: str = "",
                              *, payment_errors: bool = False) -> None:
-        short_url = url.replace("https://eticket.railway.uz", "") if url else ""
+        short_url = url.replace(BASE_URL, "") if url else ""
         if r.status_code == 429:
             raise RateLimited("railway.uz returned 429")
         if r.status_code == 401:
@@ -520,47 +841,36 @@ class RailwayUserClient:
     # ---- universal-orders ----
 
     async def create_order(self, args: CreateOrderArgs) -> CreatedOrder:
-        passengers_body = [passenger_body(p) for p in args.passengers]
-        seats = list(args.seat_numbers or [])
-        seats_range = f"{min(seats)}-{max(seats)}" if seats else "0-0"
-        body = {
-            "userId": args.railway_user_id,
-            "userName": args.railway_username,
-            "hasAdditionalOrder": False,
-            "orderItemRequest": [{
-                "passengers": passengers_body,
-                "directionSequence": 1,
-                "itemType": "ExpressItem",
-                "route": {
-                    "stationFrom": args.dep_code,
-                    "stationTo": args.arr_code,
-                    "depDate": args.dep_date_dot,
-                    "depTime": args.dep_time,
-                    "trainNumber": args.train_number,
-                    "carId": None,
-                    "carNumber": args.car_number,
-                    "carType": args.car_type,
-                    "seatNumbers": seats,
-                    "classService": args.class_service,
-                    "requirements": {"seatsRange": seats_range},
-                    "selfDepartureAgreed": False,
-                },
-            }],
-        }
-        raw = await self._post_text(ORDERS_CREATE_URL, body)
-        # response is a bare JSON string, e.g. "UX77Z6KOU4B1RY"
-        try:
-            order_id = raw.strip().strip('"')
-        except Exception:
-            raise RailwayUnavailable(
-                f"create_order: unexpected response: {raw[:200]}",
-            )
-        if not order_id:
-            # Some failure modes return empty body or error object — surface as conflict.
+        """Reserve the seats through v3, as the site does for EXPRESS trains.
+
+        eticket answers with the new order id at once and books asynchronously
+        (the site learns the outcome over a websocket); get_order's snapshot is
+        where the paymentId shows up once the reservation went through.
+        """
+        data = await self._post(V3_RESERVE_URL, v3_reserve_body(args))
+        order_id = data.get("response") if isinstance(data, dict) else data
+        if not isinstance(order_id, str) or not order_id.strip():
+            logger.warning("railway_v3_reserve_no_order_id",
+                           user_id=self._user_id, body=str(data)[:300])
             raise OrderConflict("eticket did not return an orderId")
-        return CreatedOrder(order_id=order_id)
+        return CreatedOrder(order_id=order_id.strip())
+
+    async def _railway_user_id(self) -> str:
+        if self._railway_uid is None:
+            account = await get_account(self._pool, self._user_id)
+            uid = (account.railway_user_id if account else None) \
+                or await resolve_railway_user_id(self._pool, self._user_id)
+            if not uid:
+                raise RailwayLoginFailed("Cannot resolve eticket userId; please re-link")
+            self._railway_uid = uid
+        return self._railway_uid
 
     async def get_order(self, order_id: str) -> OrderState:
+        if is_v3_order(order_id):
+            data = await self._post(V3_SNAPSHOT_URL, {
+                "orderId": order_id, "userId": await self._railway_user_id(),
+            })
+            return parse_v3_snapshot(order_id, data)
         data = await self._get(f"{ORDERS_GET_URL}/{order_id}")
         body = data.get("response") or {}
         amount = None
@@ -580,14 +890,37 @@ class RailwayUserClient:
         )
 
     async def get_end_time(self, order_id: str) -> str | None:
-        data = await self._get(f"{ORDERS_END_TIME_URL}/{order_id}")
-        return ((data.get("response") or {}).get("endLifeTime")) or None
+        """When the hold runs out, as naive Tashkent time (or ISO)."""
+        if not is_v3_order(order_id):
+            data = await self._get(f"{ORDERS_END_TIME_URL}/{order_id}")
+            return ((data.get("response") or {}).get("endLifeTime")) or None
+        # The answer is nested twice: {response: {code, message, response:
+        # {expiryTime}}}; before a payment exists the inner one says
+        # "Schedule not found", so the hold timer is the fallback.
+        for url in (V3_PAYMENT_END_URL, V3_HOLD_END_URL):
+            data = await self._get(f"{url}/{order_id}")
+            inner = ((data.get("response") or {}).get("response")) or {}
+            expiry = inner.get("expiryTime") if isinstance(inner, dict) else None
+            if expiry:
+                # Up to 9 fraction digits; fromisoformat takes at most 6.
+                return re.sub(r"\.(\d{6})\d+", r".\1", expiry)
+        return None
 
     async def cancel_order(self, order_id: str, railway_user_id: str) -> None:
-        await self._post(
-            f"{ORDERS_CANCEL_URL}/{order_id}",
-            {"orderId": order_id, "userId": railway_user_id},
-        )
+        if not is_v3_order(order_id):
+            await self._post(
+                f"{ORDERS_CANCEL_URL}/{order_id}",
+                {"orderId": order_id, "userId": railway_user_id},
+            )
+            return
+        account = await get_account(self._pool, self._user_id)
+        await self._post(V3_CANCEL_URL, {
+            "orderId": order_id,
+            "webCustomer": v3_web_customer(
+                railway_user_id or await self._railway_user_id(),
+                account.username if account else ""),
+            "cashierOperator": None,
+        })
 
     # ---- payment selection ----
 
@@ -659,6 +992,46 @@ class RailwayUserClient:
             "type": payment_type,
             "withLoyaltyProgram": None,
         })
+
+    async def events(self) -> EticketEvents:
+        """This user's eticket websocket (use as `async with`)."""
+        auth = await get_or_refresh_for_user(self._pool, self._user_id)
+        return EticketEvents(await self._railway_user_id(), auth.cookie_str,
+                             headers_for(BASE_URL)["User-Agent"])
+
+    async def webview_pay_url(
+        self, order_id: str, payment_id: str, events: EticketEvents,
+    ) -> WebViewPayment:
+        """Pick HamkorbankWebView and get the bank page the user pays on.
+
+        Same steps as the site, verified live (Dec 2026): select-payment-type
+        → SELECT_PAYMENT_SUCCEEDED {paymentSystemId, totalCost} →
+        prepare-payment → PREPARE_PAYMENT_SUCCEEDED {payUrl}. Neither HTTP
+        answer carries what the next step needs; only the socket does.
+        """
+        await self.select_payment_type(order_id, payment_id, PAYMENT_TYPE_HAMKORBANK_WEBVIEW)
+        sel = await events.wait_for(order_id, "SELECT_PAYMENT_SUCCEEDED",
+                                    fail=("SELECT_PAYMENT_FAILED", "ORDER_FAILED"))
+        psid = str(sel.get("paymentSystemId") or "")
+        if not psid:
+            raise PaymentFailed("eticket gave no paymentSystemId", {"order_id": order_id})
+        # Where the bank sends the browser afterwards: the site's own pages,
+        # as the site passes them. Paid or not, the bot learns it from eticket.
+        await self._post(HAMKORBANK_WEBVIEW_PREPARE_URL, {
+            "id": psid,
+            "failedUrl": f"{BASE_URL}/uz/pages/cancel-order/{order_id}",
+            "successUrl": f"{BASE_URL}/uz/pages/status-check",
+        })
+        prep = await events.wait_for(order_id, "PREPARE_PAYMENT_SUCCEEDED",
+                                     fail=("PREPARE_PAYMENT_FAILED", "ORDER_FAILED"))
+        pay_url = str(prep.get("payUrl") or "")
+        if not pay_url.startswith("https://"):
+            raise PaymentFailed("eticket gave no payment link", {"order_id": order_id})
+        cost = sel.get("totalCost")
+        return WebViewPayment(
+            pay_url=pay_url, payment_system_id=psid,
+            amount_uzs=int(cost) // 100 if isinstance(cost, (int, float)) else None,
+        )
 
     # ---- gateway-specific do-payment ----
 

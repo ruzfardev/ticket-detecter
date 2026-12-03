@@ -38,7 +38,7 @@ async def cmd_status(message: Message) -> None:
             WHERE o.user_id = $1 AND o.status = 'paid')                AS paid_orders,
           (SELECT count(*) FROM autobuy_orders o
             WHERE o.user_id = $1
-              AND o.status IN ('reserving','awaiting_otp','paying'))   AS live_orders,
+              AND o.status IN ('reserving','awaiting_otp','awaiting_payment','paying'))   AS live_orders,
           EXISTS (SELECT 1 FROM user_railway_accounts a
                    WHERE a.user_id = $1 AND a.link_status = 'active')  AS eticket_linked,
           EXISTS (SELECT 1 FROM user_railway_cards c

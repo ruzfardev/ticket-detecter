@@ -50,7 +50,7 @@ export function SubDetails() {
   const orders = useQuery({ queryKey: ["orders"], queryFn: listOrders });
   const liveOrder = (orders.data ?? []).some(
     o => o.subscription_id === subId
-      && ["reserving", "awaiting_otp", "paying"].includes(o.status),
+      && ["reserving", "awaiting_otp", "awaiting_payment", "paying"].includes(o.status),
   );
 
   const toggle = useMutation({

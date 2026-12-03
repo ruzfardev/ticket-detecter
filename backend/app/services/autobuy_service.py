@@ -3,6 +3,8 @@
 State machine:
     reserving       (initial; row inserted, attempting universal-orders/create)
     awaiting_otp    (card submitted, SMS dispatched)
+    awaiting_payment (HamkorbankWebView: pay link sent, the user pays on the
+                     bank's page; reconcile_pending notices when it is paid)
     paying          (OTP submitted, eticket processing)
     paid            (terminal — success)
     failed          (terminal — explicit error)
@@ -38,6 +40,7 @@ from app.railway.user_client import (
     OrderConflict,
     PassengerArg,
     PAYMENT_TYPE_HAMKORBANK_HOLD,
+    PAYMENT_TYPE_HAMKORBANK_WEBVIEW,
     PAYMENT_TYPE_PAYME,
     PaymentFailed,
     RailwayUserClient,
@@ -99,6 +102,8 @@ class AutobuyOrderDTO:
     # CONFIRMATION_PROCESSED (the only proof a code was accepted).
     otp_attempts: int = 0
     otp_confirmed_at: datetime | None = None
+    # The bank page to pay on, while status is awaiting_payment.
+    pay_url: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -118,7 +123,7 @@ SELECT
   ao.railway_order_id, ao.payment_type, ao.payment_subid, ao.train_number, ao.car_number,
   ao.seat_number, ao.seat_numbers, ao.dep_code, ao.arr_code, ao.travel_date, ao.amount_uzs,
   ao.status, ao.failure_reason, ao.hold_until, ao.trigger_source,
-  ao.created_at, ao.updated_at, ao.otp_attempts, ao.otp_confirmed_at,
+  ao.created_at, ao.updated_at, ao.otp_attempts, ao.otp_confirmed_at, ao.pay_url,
   TRIM(BOTH ' ' FROM (fc.firstname || ' ' || fc.lastname)) AS friend_name,
   (SELECT array_agg(TRIM(BOTH ' ' FROM (fc2.firstname || ' ' || fc2.lastname)))
      FROM railway_friends_cache fc2 WHERE fc2.id = ANY(ao.passenger_cache_ids)) AS passenger_names,
@@ -162,6 +167,7 @@ def _row_to_order(row: asyncpg.Record) -> AutobuyOrderDTO:
         seconds_until_expiry=secs,
         seat_numbers=list(row["seat_numbers"]) if row.get("seat_numbers") else None,
         passenger_names=list(row["passenger_names"]) if row.get("passenger_names") else None,
+        pay_url=row.get("pay_url") if row["status"] == "awaiting_payment" else None,
     )
 
 
@@ -242,6 +248,10 @@ class StartArgs:
     dep_time: str        # 'HH:MM'
     trigger_source: str = "auto"   # 'auto' | 'manual'
     notification_id: int | None = None
+    # From the train list; v3 reserve describes the arrival end too. Looked up
+    # when a caller has no train at hand (the manual path).
+    arrival: str = ""    # 'DD.MM.YYYY HH:MM'
+    brand: str = ""
 
 
 async def try_start_autobuy(
@@ -335,6 +345,41 @@ async def try_start_autobuy(
     return await get_by_id(pool, autobuy_id, args.user_id)
 
 
+async def _train_arrival(pool: asyncpg.Pool, args: StartArgs) -> tuple[str, str]:
+    """(arrival 'DD.MM.YYYY HH:MM', brand) for the train being booked: from
+    the caller when it had the train in hand, else from the train list."""
+    if args.arrival:
+        return args.arrival, args.brand
+    from app.railway.client import get_client
+    try:
+        # The search takes an ISO date, unlike the order body.
+        trains = await get_client(pool).list_trains(
+            args.dep_code, args.arr_code, args.dep_date.isoformat())
+    except Exception as exc:
+        logger.warning("autobuy_train_lookup_failed",
+                       train=args.train_number, error=str(exc)[:200])
+        return "", args.brand
+    for t in trains:
+        if t.number == args.train_number:
+            return t.arrival, args.brand or t.brand
+    return "", args.brand
+
+
+async def _record_given_seats(
+    pool: asyncpg.Pool, autobuy_id: int, asked: list[int], given: list[int],
+) -> None:
+    """v3 reserves a seat range, so eticket may seat the group differently
+    from the numbers we picked. Show the user the seats they actually hold."""
+    if not given or sorted(given) == sorted(asked):
+        return
+    logger.info("autobuy_seats_differ", id=autobuy_id, asked=asked, given=given)
+    await pool.execute(
+        "UPDATE autobuy_orders SET seat_numbers = $1, seat_number = $2, "
+        "updated_at = now() WHERE id = $3",
+        given, given[0], autobuy_id,
+    )
+
+
 async def _execute_pipeline(
     pool: asyncpg.Pool,
     autobuy_id: int,
@@ -402,6 +447,12 @@ async def _execute_pipeline(
     client = RailwayUserClient(pool, args.user_id)
 
     dep_dot = f"{args.dep_date.day:02d}.{args.dep_date.month:02d}.{args.dep_date.year:04d}"
+    arrival, brand = await _train_arrival(pool, args)
+    arr_date, _, arr_time = arrival.partition(" ")
+    names = {r["code"]: r["name_uz"] for r in await pool.fetch(
+        "SELECT code, name_uz FROM stations WHERE code = ANY($1::text[])",
+        [args.dep_code, args.arr_code],
+    )}
     create_args = CreateOrderArgs(
         railway_user_id=railway_user_id,
         railway_username=account.username if account else "",
@@ -415,6 +466,11 @@ async def _execute_pipeline(
         car_type=args.car_type,
         class_service=args.class_service,
         seat_numbers=seat_numbers,
+        dep_name=names.get(args.dep_code, ""),
+        arr_name=names.get(args.arr_code, ""),
+        arr_date_dot=arr_date or None,
+        arr_time=arr_time[:5] or None,
+        brand=brand or None,
     )
     try:
         created = await client.create_order(create_args)
@@ -480,6 +536,8 @@ async def _execute_pipeline(
                     logger.info("autobuy_payment_id_ready",
                                 id=autobuy_id, attempt=attempt,
                                 order_state=state.order_state)
+                    await _record_given_seats(pool, autobuy_id, seat_numbers,
+                                              state.seat_numbers)
             except Exception as exc:
                 logger.warning("autobuy_get_order_poll_error",
                                id=autobuy_id, attempt=attempt,
@@ -536,6 +594,10 @@ async def _execute_pipeline(
         logger.info("autobuy_gateway_fallback", id=autobuy_id,
                     preferred=preferred, chosen=chosen)
 
+    if chosen == PAYMENT_TYPE_HAMKORBANK_WEBVIEW:
+        await _hand_over_pay_link(pool, client, autobuy_id, created.order_id, payment_id)
+        return
+
     await client.select_payment_type(created.order_id, payment_id, chosen)
     pay = await client.do_payment(chosen, created.order_id)
 
@@ -579,6 +641,38 @@ async def _execute_pipeline(
                        id=autobuy_id, error=str(exc)[:200])
 
 
+async def _hand_over_pay_link(
+    pool: asyncpg.Pool, client: RailwayUserClient, autobuy_id: int,
+    railway_order_id: str, payment_id: str,
+) -> None:
+    """HamkorbankWebView: get the bank page for this order and send it to the
+    user. The card is entered there, by them; the bot only holds the seats
+    until they pay or the hold runs out."""
+    async with await client.events() as events:
+        web = await client.webview_pay_url(railway_order_id, payment_id, events)
+    await pool.execute(
+        """
+        UPDATE autobuy_orders SET
+          payment_type = $1,
+          payment_subid = $2,
+          pay_url = $3,
+          amount_uzs = COALESCE($4, amount_uzs),
+          status = 'awaiting_payment',
+          updated_at = now()
+        WHERE id = $5
+        """,
+        PAYMENT_TYPE_HAMKORBANK_WEBVIEW, web.payment_system_id, web.pay_url,
+        web.amount_uzs, autobuy_id,
+    )
+    logger.info("autobuy_awaiting_payment", id=autobuy_id, amount=web.amount_uzs)
+    try:
+        await _notify_pay_link(pool, autobuy_id)
+    except Exception as exc:
+        # The link is saved; the mini-app shows it on the order too.
+        logger.warning("autobuy_notify_pay_link_failed",
+                       id=autobuy_id, error=str(exc)[:200])
+
+
 _PREF_MAP = {
     "hamkorbank": PAYMENT_TYPE_HAMKORBANK_HOLD,
     "payme": PAYMENT_TYPE_PAYME,
@@ -614,6 +708,10 @@ def _pick_payment_type(groups, preferred: str | None) -> str | None:
     for t in national:
         if t in SUPPORTED:
             return t
+    # Only when nothing the bot can pay itself is offered: the seat is still
+    # won, and the user pays on the bank's page through a link.
+    if PAYMENT_TYPE_HAMKORBANK_WEBVIEW in national:
+        return PAYMENT_TYPE_HAMKORBANK_WEBVIEW
     return None
 
 
@@ -846,12 +944,30 @@ async def cancel(
     if order.status in ("paid", "cancelled", "expired", "failed"):
         return order
     if order.railway_order_id:
+        client = RailwayUserClient(pool, user_id)
+        # A pay link is paid outside the bot, so the user may cancel a minute
+        # after paying. Cancelling a paid ticket cannot be undone: ask first.
+        try:
+            state = (await client.get_order(order.railway_order_id)).order_state
+        except Exception as exc:
+            logger.warning("autobuy_cancel_state_check_failed",
+                           id=autobuy_id, error=str(exc)[:200])
+            state = None
+        if state in ORDER_STATE_PAID:
+            await pool.execute(
+                "UPDATE autobuy_orders SET status='paid', failure_reason=NULL, "
+                "updated_at=now() WHERE id=$1",
+                autobuy_id,
+            )
+            logger.info("autobuy_cancel_found_paid", id=autobuy_id)
+            await _deactivate_if_everyone_seated(pool, autobuy_id)
+            await _notify_terminal(pool, autobuy_id, "paid")
+            return await get_by_id(pool, autobuy_id, user_id)
         try:
             account = await user_auth.get_account(pool, user_id)
             railway_user_id = (account.railway_user_id if account else None) \
                 or await user_auth.resolve_railway_user_id(pool, user_id) \
                 or ""
-            client = RailwayUserClient(pool, user_id)
             await client.cancel_order(order.railway_order_id, railway_user_id)
         except Exception as exc:
             logger.warning("autobuy_cancel_remote_failed",
@@ -887,7 +1003,7 @@ async def _mark_failed(pool: asyncpg.Pool, autobuy_id: int, reason: str) -> None
         """
         UPDATE autobuy_orders
         SET status='failed', failure_reason=$1, updated_at=now()
-        WHERE id=$2 AND status IN ('reserving','awaiting_otp','paying')
+        WHERE id=$2 AND status IN ('reserving','awaiting_otp','awaiting_payment','paying')
         """,
         reason, autobuy_id,
     )
@@ -947,7 +1063,7 @@ async def reconcile_pending(pool: asyncpg.Pool) -> int:
         SELECT id, user_id, status, railway_order_id, hold_until, updated_at,
                otp_confirmed_at, failure_reason
         FROM autobuy_orders
-        WHERE status IN ('paying', 'awaiting_otp')
+        WHERE status IN ('paying', 'awaiting_otp', 'awaiting_payment')
           AND railway_order_id IS NOT NULL
           AND updated_at < now() - interval '20 seconds'
         ORDER BY id DESC
@@ -972,7 +1088,8 @@ async def reconcile_pending(pool: asyncpg.Pool) -> int:
             updated = await pool.fetchval(
                 "UPDATE autobuy_orders SET status='paid', failure_reason=NULL, "
                 "updated_at=now() "
-                "WHERE id=$1 AND status IN ('paying','awaiting_otp','reserving') "
+                "WHERE id=$1 AND status IN "
+                "('paying','awaiting_otp','awaiting_payment','reserving') "
                 "RETURNING id",
                 row["id"],
             )
@@ -1032,7 +1149,7 @@ async def expire_stale(pool: asyncpg.Pool) -> int:
         """
         SELECT id, user_id, railway_order_id, otp_attempts
         FROM autobuy_orders
-        WHERE status IN ('reserving','awaiting_otp','paying')
+        WHERE status IN ('reserving','awaiting_otp','awaiting_payment','paying')
           AND hold_until IS NOT NULL
           AND hold_until < $1
         LIMIT 50
@@ -1191,6 +1308,42 @@ async def _notify_awaiting_otp(
         amount_uzs=info["amount_uzs"],
         hold_until=info["hold_until"],
         gateway=gateway,
+    )
+
+
+async def _notify_pay_link(pool: asyncpg.Pool, autobuy_id: int) -> None:
+    info = await pool.fetchrow(
+        """
+        SELECT ao.id, ao.train_number, ao.car_number, ao.seat_number,
+               ao.seat_numbers, ao.travel_date, ao.amount_uzs, ao.hold_until,
+               ao.pay_url, u.tg_user_id,
+               sd.name_uz AS dep_name, sa.name_uz AS arr_name,
+               (SELECT array_agg(trim(f.firstname || ' ' || f.lastname))
+                  FROM railway_friends_cache f
+                 WHERE f.id = ANY(ao.passenger_cache_ids)) AS passenger_names
+        FROM autobuy_orders ao
+        JOIN users u ON u.id = ao.user_id
+        JOIN stations sd ON sd.code = ao.dep_code
+        JOIN stations sa ON sa.code = ao.arr_code
+        WHERE ao.id = $1
+        """,
+        autobuy_id,
+    )
+    if not info or not info["pay_url"]:
+        return
+    from app.worker.notifier_tg import send_autobuy_pay_link
+    await send_autobuy_pay_link(
+        info["tg_user_id"],
+        order_id=info["id"],
+        route_name=f"{info['dep_name']} → {info['arr_name']}",
+        travel_date=info["travel_date"].isoformat(),
+        train_number=info["train_number"],
+        car_number=info["car_number"],
+        seat_numbers=list(info["seat_numbers"] or [info["seat_number"]]),
+        passenger_names=list(info["passenger_names"] or []),
+        amount_uzs=info["amount_uzs"],
+        hold_until=info["hold_until"],
+        pay_url=info["pay_url"],
     )
 
 

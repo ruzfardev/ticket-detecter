@@ -119,6 +119,63 @@ async def send_autobuy_otp_needed(
     return await _send(payload)
 
 
+async def send_autobuy_pay_link(
+    tg_user_id: int, *, order_id: int, route_name: str,
+    travel_date: str, train_number: str, car_number: str,
+    seat_numbers: list[int], passenger_names: list[str],
+    amount_uzs: int | None, hold_until, pay_url: str,
+) -> int | None:
+    """The seats are held; the user pays on Hamkorbank's page.
+
+    eticket offers national cards only through that page now, so the bot can
+    win the seat but not pay for it. The link opens in the browser (a url
+    button, not the mini-app): it is the bank's own site.
+    """
+    if not settings.bot_token:
+        return None
+    miniapp = settings.miniapp_url.rstrip("/")
+    count = len(seat_numbers) or 1
+    seat_word = "Joy" if count == 1 else "Joylar"
+    lines = [
+        f"🎫 <b>Joy band qilindi — {count} joy</b>",
+        "<i>Chiptani olish uchun to'lovni o'zingiz yakunlang</i>",
+        _rule(),
+        f"📍 <b>{_esc(route_name)}</b>",
+        f"📅 {travel_date}",
+        f"🚂 {_esc(train_number)} · 🚃 vagon {_esc(car_number)}",
+        f"💺 {seat_word}: <b>{_seats(seat_numbers)}</b>",
+    ]
+    if passenger_names:
+        lines.append(f"👤 {_esc(', '.join(passenger_names))}")
+    money = _money(amount_uzs)
+    if money:
+        lines.append(f"💰 <b>{money}</b>")
+    mins = _minutes_left(hold_until)
+    lines += [
+        _rule(),
+        f"⏳ Bron <b>{mins} daqiqa</b> saqlanadi"
+        if mins else "⏳ Bron cheklangan vaqt saqlanadi",
+        "",
+        "💳 «To'lash» tugmasi Hamkorbankning to'lov sahifasini ochadi. "
+        "Karta ma'lumotlari va SMS kod o'sha sahifada kiritiladi.",
+        "<i>To'lov o'tgach, chipta shu yerda tasdiqlanadi. "
+        "Vaqtida to'lanmasa, bron bekor bo'ladi.</i>",
+    ]
+    payload = {
+        "chat_id": tg_user_id,
+        "text": "\n".join(lines),
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+        "reply_markup": {
+            "inline_keyboard": [
+                [{"text": "💳 To'lash", "url": pay_url}],
+                [{"text": "📋 Buyurtma", "web_app": {"url": f"{miniapp}/order/{order_id}"}}],
+            ]
+        },
+    }
+    return await _send(payload)
+
+
 async def send_autobuy_terminal(
     tg_user_id: int, *, order_id: int, status: str, route_name: str,
     train_number: str, seat_numbers: list[int],
@@ -132,7 +189,7 @@ async def send_autobuy_terminal(
     head = {
         "paid":      ("✅", "Chipta sotib olindi!", "Yaxshi yo'l tilaymiz 🎉"),
         "failed":    ("❌", "Sotib olib bo'lmadi", "Joylar qayta bo'shatildi"),
-        "expired":   ("⌛", "Bron muddati tugadi", "Kod vaqtida kiritilmadi"),
+        "expired":   ("⌛", "Bron muddati tugadi", "To'lov vaqtida yakunlanmadi"),
         "cancelled": ("🚫", "Buyurtma bekor qilindi", "Joylar bo'shatildi"),
     }.get(status, ("ℹ️", status, ""))
     icon, title, tagline = head

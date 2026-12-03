@@ -215,7 +215,7 @@ async def _subs_with_live_orders(
         SELECT DISTINCT subscription_id
         FROM autobuy_orders
         WHERE subscription_id = ANY($1::bigint[])
-          AND status IN ('reserving', 'awaiting_otp', 'paying')
+          AND status IN ('reserving', 'awaiting_otp', 'awaiting_payment', 'paying')
         """,
         sub_ids,
     )
@@ -398,6 +398,8 @@ async def _maybe_autobuy(
                 dep_time=dep_time,
                 trigger_source="auto",
                 notification_id=notification_id,
+                arrival=train.arrival or "",
+                brand=train.brand or "",
             ),
         )
     except Exception as exc:
