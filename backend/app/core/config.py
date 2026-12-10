@@ -7,6 +7,8 @@ All env var names are prefixed-free (POSTGRES_*, BOT_TOKEN, etc.) to keep the
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from functools import lru_cache
 from typing import Literal
 
@@ -79,6 +81,12 @@ class Settings(BaseSettings):
     admin_chat_id: str = ""
     # Comma-separated TG user ids with admin rights, e.g. "970956519,123456".
     admin_ids: str = ""
+
+    # ---- Gift premium: while this moment is in the future, a new account's
+    # trial runs until it instead of TRIAL_DAYS (whichever is later). Set per
+    # campaign in .env, e.g. PROMO_PREMIUM_UNTIL=2027-01-04T23:59:59+05:00;
+    # it switches itself off once the date passes.
+    promo_premium_until: datetime | None = None
 
     # ---- Misc
     sentry_dsn: str = ""

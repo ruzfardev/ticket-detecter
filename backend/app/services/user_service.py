@@ -87,17 +87,21 @@ async def _ensure_trial(pool: asyncpg.Pool, user: UserRow) -> UserRow:
     # "7 days" raised DataError on EVERY call — before the WHERE clause was even
     # evaluated, which broke the whole auth path, not just the grant. Build the
     # interval in SQL from a plain number instead, as grant_premium does.
+    # A gift campaign (settings.promo_premium_until) stretches the trial to its
+    # end date; GREATEST skips the NULL when no campaign is set, and a past
+    # date never wins over now() + the trial.
     row = await pool.fetchrow(
         """
         UPDATE users
         SET tier = 'premium',
             premium_until = GREATEST(COALESCE(premium_until, now()),
-                                     now() + ($2 || ' days')::interval),
+                                     now() + ($2 || ' days')::interval,
+                                     $3::timestamptz),
             trial_granted_at = now()
         WHERE id = $1 AND trial_granted_at IS NULL
         RETURNING tier, premium_until
         """,
-        user.id, str(TRIAL_DAYS),
+        user.id, str(TRIAL_DAYS), settings.promo_premium_until,
     )
     if row is None:
         return user            # already had its trial
