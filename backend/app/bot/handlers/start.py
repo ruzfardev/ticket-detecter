@@ -3,19 +3,26 @@
 from __future__ import annotations
 
 from aiogram import Router
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import Message
 
 from app.bot.handlers._helpers import ensure_user
 from app.bot.i18n import t
 from app.bot.keyboards import main_menu
+from app.db import get_pool
+from app.services import user_service
 
 router = Router()
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message) -> None:
+async def cmd_start(message: Message, command: CommandObject) -> None:
     user = await ensure_user(message.from_user)
+    pool = get_pool()
+    await user_service.mark_reachable(pool, user.id)
+    # t.me/<bot>?start=src_channel — which channel, ad or invite brought them
+    if command.args:
+        await user_service.record_source(pool, user.id, command.args)
     name = message.from_user.first_name or "🙂"
     text = "\n\n".join([
         t("start.greeting", user.lang, name=name),

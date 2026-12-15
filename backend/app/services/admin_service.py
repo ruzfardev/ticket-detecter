@@ -192,5 +192,10 @@ async def grant_premium(
 
 
 async def list_user_tg_ids(pool: asyncpg.Pool) -> list[int]:
-    rows = await pool.fetch("SELECT tg_user_id FROM users ORDER BY id")
+    """Everyone the bot can still reach: users who blocked it are skipped."""
+    rows = await pool.fetch("SELECT tg_user_id FROM users WHERE blocked_at IS NULL ORDER BY id")
     return [r["tg_user_id"] for r in rows]
+
+
+async def count_blocked(pool: asyncpg.Pool) -> int:
+    return await pool.fetchval("SELECT COUNT(*) FROM users WHERE blocked_at IS NOT NULL")

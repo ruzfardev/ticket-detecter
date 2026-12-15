@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -74,6 +75,64 @@ async def upsert_from_tg(pool: asyncpg.Pool, tg_user: TgUser) -> tuple[UserRow, 
     if is_new:
         logger.info("user_created", tg_user_id=tg_user.id, lang=lang)
     return user, is_new
+
+
+# Start-link payloads we keep as a user's source: src_<campaign> for channels,
+# ads and bloggers, ref_<code> for invites. Anything else is ignored.
+_SOURCE_RE = re.compile(r"^(src|ref)_[A-Za-z0-9_-]{1,58}$")
+# Only a fresh account takes a source: an old user clicking a campaign link
+# did not come from it.
+_SOURCE_WINDOW_MIN = 10
+
+
+def clean_source(payload: str | None) -> str | None:
+    p = (payload or "").strip()
+    return p if _SOURCE_RE.match(p) else None
+
+
+async def record_source(pool: asyncpg.Pool, user_id: int, payload: str | None) -> bool:
+    """Remember where a new user came from (first touch only)."""
+    src = clean_source(payload)
+    if not src:
+        return False
+    row = await pool.fetchrow(
+        """
+        UPDATE users SET source = $2
+        WHERE id = $1 AND source IS NULL
+          AND created_at > now() - ($3 || ' minutes')::interval
+        RETURNING id
+        """,
+        user_id, src, str(_SOURCE_WINDOW_MIN),
+    )
+    if row:
+        logger.info("user_source_recorded", user_id=user_id, source=src)
+    return row is not None
+
+
+async def mark_reachable(pool: asyncpg.Pool, user_id: int) -> None:
+    """The user wrote to the bot, so it is not blocked (any more)."""
+    await pool.execute(
+        "UPDATE users SET blocked_at = NULL WHERE id = $1 AND blocked_at IS NOT NULL", user_id,
+    )
+
+
+async def mark_blocked_tg(pool: asyncpg.Pool, tg_user_id: int, reason: str) -> None:
+    """Telegram refused a message: the user blocked the bot or is gone."""
+    await pool.execute(
+        "UPDATE users SET blocked_at = now() WHERE tg_user_id = $1 AND blocked_at IS NULL",
+        tg_user_id,
+    )
+    logger.info("user_unreachable", tg_user_id=tg_user_id, reason=reason[:80])
+
+
+# Telegram's answers that mean the chat is gone for good, not a hiccup.
+_UNREACHABLE = ("bot was blocked by the user", "user is deactivated",
+                "chat not found", "bot can't initiate conversation")
+
+
+def is_unreachable(description: str | None) -> bool:
+    d = (description or "").lower()
+    return any(m in d for m in _UNREACHABLE)
 
 
 async def _ensure_trial(pool: asyncpg.Pool, user: UserRow) -> UserRow:

@@ -7,6 +7,7 @@ from app.api.v1 import (
     me,
     orders,
     payments,
+    public,
     railway_account,
     stations,
     subscriptions,
@@ -26,3 +27,4 @@ router.include_router(friends.router)
 router.include_router(cards.router)
 router.include_router(orders.router)
 router.include_router(tickets.router)
+router.include_router(public.router)

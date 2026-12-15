@@ -24,6 +24,8 @@ async def auth_tg(
     pool: asyncpg.Pool = Depends(db_pool),
 ) -> dict:
     user, is_new = await user_service.upsert_from_tg(pool, tg_user)
+    if tg_user.start_param:
+        await user_service.record_source(pool, user.id, tg_user.start_param)
     slot = await user_service.get_slot_stats(pool, user.id)
 
     return {

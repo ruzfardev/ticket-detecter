@@ -255,6 +255,18 @@ def _esc(text: str) -> str:
                      .replace(">", "&gt;"))
 
 
+async def _note_unreachable(chat_id, description: str | None) -> None:
+    """Remember users who blocked the bot, so broadcasts and nudges skip them."""
+    from app.services import user_service
+    if chat_id is None or not user_service.is_unreachable(description):
+        return
+    try:
+        from app.db import get_pool
+        await user_service.mark_blocked_tg(get_pool(), int(chat_id), description or "")
+    except Exception as exc:
+        logger.warning("mark_blocked_failed", error=str(exc)[:200])
+
+
 async def _send(payload: dict) -> int | None:
     url = TG_SEND_URL.format(token=settings.bot_token)
     try:
@@ -262,7 +274,9 @@ async def _send(payload: dict) -> int | None:
             r = await client.post(url, json=payload)
         data = r.json()
         if not data.get("ok"):
-            logger.warning("send_alert_failed", error=data.get("description"))
+            desc = data.get("description")
+            logger.warning("send_alert_failed", error=desc)
+            await _note_unreachable(payload.get("chat_id"), desc)
             return None
         return data["result"].get("message_id")
     except Exception as e:

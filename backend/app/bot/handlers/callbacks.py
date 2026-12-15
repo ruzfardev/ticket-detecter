@@ -73,3 +73,26 @@ async def on_cancel(cq: CallbackQuery) -> None:
         await cq.message.delete()
     except Exception:
         pass
+
+
+# ---- promotional messages: opt-out ------------------------------------------
+
+@router.callback_query(F.data == "promo:off")
+async def on_promo_off(cq: CallbackQuery) -> None:
+    """The user asked for no nudges or campaigns; alerts keep coming."""
+    await get_pool().execute(
+        "UPDATE users SET promo_opt_out = TRUE WHERE tg_user_id = $1", cq.from_user.id,
+    )
+    logger.info("promo_opt_out", tg_user_id=cq.from_user.id)
+    lang = (cq.from_user.language_code or "uz")[:2]
+    await cq.answer(
+        "Хорошо, больше не пришлём. Уведомления о местах будут приходить как прежде."
+        if lang == "ru" else
+        "Yaxshi, boshqa yubormaymiz. Bo'sh joy xabarlari odatdagidek keladi.",
+        show_alert=True,
+    )
+    if cq.message:
+        try:
+            await cq.message.edit_reply_markup(reply_markup=None)
+        except Exception:
+            pass

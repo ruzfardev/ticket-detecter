@@ -22,7 +22,7 @@ from app.bot.dispatcher import get_bot
 from app.bot.filters import IsAdmin, is_admin
 from app.core.logging import logger
 from app.db import get_pool
-from app.services import admin_service
+from app.services import admin_service, growth_stats, user_service
 
 router = Router()
 
@@ -45,6 +45,27 @@ async def cmd_stats(msg: Message) -> None:
         f"💎 Premium tushum: <b>{s['premium_stars']}</b> ⭐\n"
         f"🧾 To'lovlar (refundsiz): <b>{s['payments_count']}</b>\n\n"
         f"📨 24s ichida yuborilgan xabarlar: <b>{s['notif_24h']}</b>"
+    )
+    t = await growth_stats.totals(get_pool())
+    f = await growth_stats.funnel(get_pool())
+
+    def pct(n: int) -> str:
+        return f"{round(100 * n / f['users'])}%" if f["users"] else "—"
+
+    text += (
+        f"\n\n🏁 <b>Ishga tushganidan beri</b> ({t['since'] or '—'})\n"
+        f"👤 Foydalanuvchilar: <b>{t['users']}</b>\n"
+        f"🔔 Yaratilgan xabarnomalar: <b>{t['alerts_created']}</b>\n"
+        f"🎯 Bo'sh joy topilgan holatlar: <b>{t['seats_found']}</b>\n"
+        f"🎫 Avto-xarid chiptalari: <b>{t['tickets_bought']}</b>\n"
+        f"\n🔻 <b>Voronka</b>\n"
+        f"Ro'yxatdan o'tgan: <b>{f['users']}</b>\n"
+        f"→ xabarnoma qo'shgan: <b>{f['with_alert']}</b> ({pct(f['with_alert'])})\n"
+        f"→ joy topilgan xabar olgan: <b>{f['alerted']}</b> ({pct(f['alerted'])})\n"
+        f"→ Premium sotib olgan: <b>{f['paid']}</b> ({pct(f['paid'])})\n"
+        f"🚫 Bloklagan: {f['blocked']} · 🔕 Reklamadan voz kechgan: {f['opted_out']} · 👋 Eslatma olgan: {f['nudged']}\n"
+        f"\n📍 <b>Manbalar</b>\n"
+        + "\n".join(f"{r['source']}: {r['users']} (xabarnoma: {r['with_alert']})" for r in f["sources"])
     )
     await msg.answer(text)
 
@@ -152,22 +173,40 @@ async def on_broadcast_go(cq: CallbackQuery) -> None:
 async def _run_broadcast(admin_id: int, text: str) -> None:
     """Fan out to all users with light rate-limiting; report counts to admin."""
     bot = get_bot()
-    ids = await admin_service.list_user_tg_ids(get_pool())
-    sent = failed = 0
+    pool = get_pool()
+    skipped = await admin_service.count_blocked(pool)
+    ids = await admin_service.list_user_tg_ids(pool)
+    sent = blocked = failed = 0
+    reasons: dict[str, int] = {}
     for uid in ids:
         try:
             await bot.send_message(uid, text)
             sent += 1
-        except Exception:
-            failed += 1  # user blocked the bot / deactivated
+        except Exception as exc:
+            desc = getattr(exc, "message", None) or str(exc)
+            if user_service.is_unreachable(desc):
+                blocked += 1
+                await user_service.mark_blocked_tg(pool, uid, desc)
+            else:
+                failed += 1
+                key = desc[:60]
+                reasons[key] = reasons.get(key, 0) + 1
         await asyncio.sleep(0.05)  # ~20 msg/s, under Telegram's limit
-    logger.info("broadcast_done", sent=sent, failed=failed, total=len(ids))
+    logger.info("broadcast_done", sent=sent, blocked=blocked, failed=failed,
+                skipped=skipped, total=len(ids), reasons=reasons)
+    lines = [
+        "📣 <b>Broadcast tugadi</b>",
+        "",
+        f"✅ Yuborildi: <b>{sent}</b>",
+        f"🚫 Botni bloklagan (yangi): <b>{blocked}</b>",
+        f"⏭ Oldindan bloklagan, o'tkazildi: <b>{skipped}</b>",
+    ]
+    if failed:
+        lines.append(f"⚠️ Boshqa xato: <b>{failed}</b>")
+        lines += [f"   · {k} — {v}" for k, v in reasons.items()]
+    lines.append(f"Jami urinish: {len(ids)}")
     try:
-        await bot.send_message(
-            admin_id,
-            f"📣 <b>Broadcast tugadi</b>\n\n"
-            f"Yuborildi: <b>{sent}</b>\nXato: <b>{failed}</b>\nJami: {len(ids)}",
-        )
+        await bot.send_message(admin_id, "\n".join(lines))
     except Exception:
         pass
 

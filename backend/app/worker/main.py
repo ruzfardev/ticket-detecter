@@ -60,7 +60,7 @@ def _due(name: str, every_s: int) -> bool:
 async def _main_loop() -> None:
     from app.db import get_pool
     from app.services import autobuy_service, seat_stats
-    from app.tasks import trip_reminders
+    from app.tasks import onboarding_nudge, trip_reminders
 
     while not _stop.is_set():
         try:
@@ -92,6 +92,13 @@ async def _main_loop() -> None:
                     logger.info("trip_reminders_sent", count=n)
         except Exception as e:
             logger.exception("trip_reminders_unhandled", error=str(e))
+        try:
+            if _due("onboarding_nudge", 600):
+                n = await onboarding_nudge.run(get_pool())
+                if n:
+                    logger.info("onboarding_nudges_sent", count=n)
+        except Exception as e:
+            logger.exception("onboarding_nudge_unhandled", error=str(e))
         try:
             if _due("seat_stats", settings.seat_stats_aggregate_every_s):
                 await seat_stats.aggregate(get_pool())

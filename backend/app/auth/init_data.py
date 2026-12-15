@@ -24,6 +24,8 @@ class TgUser:
     username: str = ""
     language_code: str = "uz"
     is_premium: bool = False     # TG Premium (not our premium)
+    # The mini-app link's `startapp` payload (t.me/<bot>/<app>?startapp=src_x).
+    start_param: str = ""
 
 
 def verify_init_data(init_data: str, bot_token: str, max_age_seconds: int = 86400) -> TgUser:
@@ -83,4 +85,5 @@ def verify_init_data(init_data: str, bot_token: str, max_age_seconds: int = 8640
         username=user_dict.get("username", "") or "",
         language_code=(user_dict.get("language_code") or "uz")[:2],
         is_premium=bool(user_dict.get("is_premium", False)),
+        start_param=(parsed.get("start_param") or "")[:64],
     )
