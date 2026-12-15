@@ -103,10 +103,27 @@ def _msg(lang: str, kind: str, leg: PurchasedTicket, names: list[str]) -> str:
     return "\n".join([head, "", *body, "", tail])
 
 
-def _button(lang: str) -> dict:
+def _leg_codes(leg: PurchasedTicket) -> tuple[str | None, str | None]:
+    """Station codes of a purchased leg, from its raw cabinet item (v3 and v2)."""
+    raw = leg.raw or {}
+    dep, arr = raw.get("departure") or {}, raw.get("arrival") or {}
+    d = dep.get("code") or dep.get("stationCode")
+    a = arr.get("code") or arr.get("stationCode")
+    return (str(d) if d else None, str(a) if a else None)
+
+
+def _button(lang: str, leg: PurchasedTicket | None = None) -> dict:
+    """Tickets, and on the day-before note a one-tap alert for the way back."""
     text = {"ru": "🎫 Мои билеты", "en": "🎫 My tickets"}.get(lang, "🎫 Chiptalarim")
     miniapp = settings.miniapp_url.rstrip("/")
-    return {"inline_keyboard": [[{"text": text, "web_app": {"url": f"{miniapp}/tickets"}}]]}
+    rows = [[{"text": text, "web_app": {"url": f"{miniapp}/tickets"}}]]
+    if leg is not None:
+        from app.services.growth import wizard_url
+        d, a = _leg_codes(leg)
+        if d and a:
+            back = {"ru": "🔁 Обратный билет", "en": "🔁 Ticket back"}.get(lang, "🔁 Qaytish chiptasi")
+            rows.append([{"text": back, "web_app": {"url": wizard_url(a, d)}}])
+    return {"inline_keyboard": rows}
 
 
 async def _claim(pool: asyncpg.Pool, user_id: int, leg: PurchasedTicket,
@@ -166,7 +183,7 @@ async def _sweep_user(pool: asyncpg.Pool, user: asyncpg.Record) -> int:
             "text": _msg(lang, kind, leg, names),
             "parse_mode": "HTML",
             "disable_web_page_preview": True,
-            "reply_markup": _button(lang),
+            "reply_markup": _button(lang, leg if kind == "t24" else None),
         })
         if msg_id is None:
             # Telegram refused (blocked bot, network); release the slot so the

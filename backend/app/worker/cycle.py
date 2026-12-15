@@ -280,6 +280,16 @@ async def _maybe_send(
         lang=sub["lang"],
     )
 
+    # The first seats this user ever got: say so, and point at auto-buy.
+    first = not await pool.fetchval(
+        "SELECT EXISTS (SELECT 1 FROM notification_log WHERE user_id = $1)", sub["user_id"],
+    )
+    if first and not sub["autobuy_enabled"]:
+        text += ("\n\n🎉 <b>Это ваше первое найденное место!</b> Включите авто-покупку — "
+                 "в следующий раз я сам забронирую место." if sub["lang"] == "ru" else
+                 "\n\n🎉 <b>Bu sizning birinchi topilgan joyingiz!</b> Avto-xaridni yoqsangiz, "
+                 "keyingisini o'zim band qilaman.")
+
     # Send
     msg_id = await send_alert(sub["tg_user_id"], text, sub_id=sub["id"])
 

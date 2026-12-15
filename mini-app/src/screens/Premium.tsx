@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Gauge, Layers, Zap, Sparkles } from "lucide-react";
+import { Check, Gauge, Gift, Layers, Zap, Sparkles } from "lucide-react";
 
 import { getInvoice, getMe, getPlans } from "@/api/client";
 import { useTelegram } from "@/hooks/useTelegram";
@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { premiumLeft } from "@/lib/premium";
+import { AllTimeStats } from "@/components/AllTimeStats";
 
 const BENEFITS = [
   { Icon: Gauge,  text: "Har 10 sekundda tekshirish (oddiy: 30s)" },
@@ -22,7 +23,7 @@ const BENEFITS = [
 export function Premium() {
   const me = useQuery({ queryKey: ["me"], queryFn: getMe });
   const plans = useQuery({ queryKey: ["plans"], queryFn: getPlans });
-  const { openInvoice, haptic } = useTelegram();
+  const { openInvoice, openTelegramLink, haptic } = useTelegram();
 
   const buy = async (planId: string) => {
     try {
@@ -68,6 +69,8 @@ export function Premium() {
         </p>
       </section>
 
+      <AllTimeStats />
+
       {/* How much is left, so renewing is a decision, not a surprise */}
       {left && left.short && (
         <div
@@ -88,6 +91,23 @@ export function Premium() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Free days for an invite — the cheapest way to keep Premium */}
+      {me.data.invite && (
+        <button
+          type="button"
+          onClick={() => { haptic?.selectionChanged?.(); openTelegramLink(me.data!.invite!.share_url); }}
+          className="flex w-full items-center gap-3 rounded-lg border border-hairline bg-canvas p-4 text-left transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/40"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-coral/15">
+            <Gift className="text-coral" width={20} height={20} strokeWidth={1.75} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-title-sm text-ink">Do'stni taklif qiling</div>
+            <div className="text-body-sm text-muted">U birinchi xabarnomasini qo'shsa — ikkalangizga +7 kun Premium</div>
+          </div>
+        </button>
       )}
 
       {/* Benefits */}

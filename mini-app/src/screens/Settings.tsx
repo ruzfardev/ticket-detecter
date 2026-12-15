@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   MessageCircle, Megaphone, Heart, Monitor, Sun, Moon,
-  Train, LinkIcon, Users, Unlink, CreditCard, Receipt, Sparkles, Clock,
+  Train, LinkIcon, Users, Unlink, CreditCard, Receipt, Sparkles, Clock, Gift,
 } from "lucide-react";
 
 import { getCard, getMe, getRailwayStatus, unlinkRailway } from "@/api/client";
@@ -31,7 +31,7 @@ const PALETTE_OPTS: { value: Palette; label: string; swatch: [string, string, st
 export function Settings() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { openLink, haptic, showConfirm } = useTelegram();
+  const { openLink, openTelegramLink, haptic, showConfirm } = useTelegram();
   const mode = useTheme(s => s.mode);
   const setMode = useTheme(s => s.setMode);
   const palette = useTheme(s => s.palette);
@@ -74,6 +74,15 @@ export function Settings() {
               title="Free"
               subtitle="1 ta xabarnoma · har 30 s — Premium olish"
               onClick={() => navigate("/premium")}
+              chevron
+            />
+          )}
+          {meQ.data?.invite && (
+            <ListRow
+              before={<Gift className="h-5 w-5 text-coral" strokeWidth={1.75} />}
+              title="Do'stni taklif qilish"
+              subtitle="Ikkalangizga +7 kun Premium"
+              onClick={() => { haptic?.selectionChanged?.(); openTelegramLink(meQ.data!.invite!.share_url); }}
               chevron
             />
           )}

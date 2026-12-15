@@ -52,7 +52,8 @@ def in_daytime(now: datetime) -> bool:
     return QUIET_BEFORE <= h < QUIET_AFTER
 
 
-def payload_for(tg_user_id: int, lang: str) -> dict:
+def payload_for(tg_user_id: int, lang: str, routes: list[dict] | None = None) -> dict:
+    from app.services.growth import route_buttons
     lang = lang if lang in _TEXT else "uz"
     miniapp = settings.miniapp_url.rstrip("/")
     return {
@@ -61,6 +62,7 @@ def payload_for(tg_user_id: int, lang: str) -> dict:
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
         "reply_markup": {"inline_keyboard": [
+            *route_buttons(routes or []),
             [{"text": _BTN_ADD[lang], "web_app": {"url": f"{miniapp}/new"}}],
             [{"text": _BTN_OFF[lang], "callback_data": PROMO_OFF_CALLBACK}],
         ]},
@@ -88,7 +90,9 @@ async def run(pool: asyncpg.Pool, now: datetime | None = None) -> int:
         """,
         now, str(MIN_AGE_H), str(MAX_AGE_H), str(PROMO_GAP_DAYS), BATCH,
     )
+    from app.services.growth import top_routes
     from app.worker.notifier_tg import _send
+    routes = await top_routes(pool) if rows else []
     sent = 0
     for r in rows:
         # Claim first: a crash between the claim and the send costs one nudge,
@@ -100,7 +104,7 @@ async def run(pool: asyncpg.Pool, now: datetime | None = None) -> int:
         )
         if not claimed:
             continue
-        msg_id = await _send(payload_for(r["tg_user_id"], r["lang"]))
+        msg_id = await _send(payload_for(r["tg_user_id"], r["lang"], routes))
         if msg_id:
             sent += 1
     if rows:

@@ -67,6 +67,9 @@ export function useTelegram() {
       openInvoice: (link: string, cb?: (status: string) => void) =>
         tg?.openInvoice(link, cb),
       openLink: (url: string) => tg?.openLink?.(url) ?? window.open(url, "_blank"),
+      /** t.me links (share sheet, channels) open inside Telegram itself. */
+      openTelegramLink: (url: string) =>
+        tg?.openTelegramLink?.(url) ?? window.open(url, "_blank"),
     };
   }, [tg]);
 }

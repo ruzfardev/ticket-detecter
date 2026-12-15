@@ -35,6 +35,10 @@ let me: Me = {
   },
   slot: { max: 3, used: 2 },
   watcher: { interval_s: 10 },
+  invite: {
+    link: "https://t.me/railwayuzz_bot?start=ref_1",
+    share_url: "https://t.me/share/url?url=https%3A%2F%2Ft.me%2Frailwayuzz_bot%3Fstart%3Dref_1",
+  },
 };
 
 // Demo seed so Home renders a realistic state in mock mode.

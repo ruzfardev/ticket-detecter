@@ -25,6 +25,7 @@ import { ListGroup } from "@/components/ui/list";
 import { cn } from "@/lib/utils";
 import { formatShortDate, tashkentDate } from "@/lib/dates";
 import { premiumLeft } from "@/lib/premium";
+import { AllTimeStats } from "@/components/AllTimeStats";
 
 /* ── Small building blocks ─────────────────────────────────────────── */
 
@@ -358,6 +359,8 @@ export function Home() {
             : <><Plus width={18} height={18} strokeWidth={2} />Yangi xabarnoma</>}
         </Button>
       </section>
+
+      <AllTimeStats className="-mt-2 px-1 text-caption text-muted" />
 
       {/* Account states that need the user's hand */}
       {railway.data && !linked && (

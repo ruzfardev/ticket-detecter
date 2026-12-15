@@ -89,6 +89,9 @@ class _Pool:
         self.query = None
 
     async def fetch(self, sql, *args):
+        if "JOIN stations" in sql:            # top_routes for the buttons
+            return [{"dep_code": "2900000", "arr_code": "2900700",
+                     "dep_name": "Toshkent", "arr_name": "Samarqand", "n": 5}]
         self.query = (sql, args)
         return self.due
 

@@ -44,7 +44,7 @@ def get_dispatcher() -> Dispatcher:
 def _register_routers(dp: Dispatcher) -> None:
     # Imported here to avoid circulars
     from app.bot.handlers import (
-        admin, callbacks, donate, fallback, help_, language, menu,
+        admin, callbacks, donate, fallback, growth, help_, language, menu,
         payments, premium, start, status,
     )
 
@@ -57,5 +57,6 @@ def _register_routers(dp: Dispatcher) -> None:
     dp.include_router(status.router)        # /holat
     dp.include_router(language.router)
     dp.include_router(admin.router)         # /stats, /refund, /broadcast (admin-only)
+    dp.include_router(growth.router)        # /invite, follow-ups, feedback, /weekly, /campaign
     dp.include_router(callbacks.router)     # inline-button generic
     dp.include_router(fallback.router)      # catch-all — must be last

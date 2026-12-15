@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date as date_t
 
 import asyncpg
+from app.core.logging import logger
 from fastapi import APIRouter, Body, Depends
 from pydantic import BaseModel, Field
 
@@ -79,6 +80,12 @@ async def create_sub(
         berth=body.berth,
         seat_prefs=seat_prefs,
     )
+    # An invited user's first alert pays the invite out (+7 days to both).
+    try:
+        from app.services import growth
+        await growth.reward_referral(pool, user.id)
+    except Exception as exc:
+        logger.warning("referral_reward_failed", user_id=user.id, error=str(exc)[:200])
     slot = await user_service.get_slot_stats(pool, user.id)
     return {
         "subscription": sub.to_dict(),

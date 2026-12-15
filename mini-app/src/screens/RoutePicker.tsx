@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Search, MapPin, ArrowLeftRight } from "lucide-react";
@@ -18,11 +18,35 @@ import { useHaptic } from "@/hooks/useHaptic";
 
 type Mode = "dep" | "arr";
 
+/**
+ * A bot button can open the wizard on a route: /new?dep=…&arr=…&dn=…&an=…
+ * (popular routes on /start, the nudge, "ticket back", campaigns). Start a
+ * fresh wizard on it and go straight to the date. Runs during the first
+ * render, before the guard below can read a stale "completed" wizard.
+ */
+function takeRouteFromLink(): boolean {
+  const q = new URLSearchParams(window.location.search);
+  const dep = q.get("dep"), arr = q.get("arr");
+  if (!dep || !arr || dep === arr || !/^\d{7}$/.test(dep) || !/^\d{7}$/.test(arr)) return false;
+  const w = useWizard.getState();
+  w.reset();
+  w.setField("dep_code", dep);
+  w.setField("dep_name", q.get("dn") || dep);
+  w.setField("arr_code", arr);
+  w.setField("arr_name", q.get("an") || arr);
+  window.history.replaceState(null, "", window.location.pathname);
+  return true;
+}
+
 export function RoutePicker() {
+  const [fromLink] = useState(takeRouteFromLink);
   // No fields required at step 1 — this is here so a finished wizard evicts
   // itself from /new too, not just from the later steps.
   useWizardGuard([]);
   const navigate = useNavigate();
+  useEffect(() => {
+    if (fromLink) navigate("/new/date", { replace: true });
+  }, [fromLink, navigate]);
   const haptic = useHaptic();
   const setField = useWizard(s => s.setField);
   const dep_code = useWizardField("dep_code");

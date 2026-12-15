@@ -39,6 +39,17 @@ export type Me = {
   slot: { max: number; used: number };
   /** How often the watcher polls for this user's tier (seconds). */
   watcher?: { interval_s: number };
+  /** Invite link; a friend's first alert gives both +7 days Premium. */
+  invite?: { link: string; share_url: string };
+};
+
+/** All-time totals since launch, public (no auth). */
+export type PublicStats = {
+  since: string | null;
+  users: number;
+  alerts_created: number;
+  seats_found: number;
+  tickets_bought: number;
 };
 
 export type Station = {
@@ -260,6 +271,11 @@ export const deleteSubscription = (id: number) =>
   mockApi.isEnabled
     ? mockApi.deleteSubscription(id)
     : api.delete(`/api/v1/subscriptions/${id}`).then(() => null);
+
+export const getPublicStats = () =>
+  mockApi.isEnabled
+    ? Promise.resolve<PublicStats>({ since: "2026-05-23", users: 43, alerts_created: 136, seats_found: 20, tickets_bought: 2 })
+    : api.get<PublicStats>("/api/v1/public/stats").then(r => r.data);
 
 export const getPlans = () =>
   mockApi.isEnabled

@@ -76,6 +76,8 @@ class Settings(BaseSettings):
 
     # ---- Mini-app URL (Telegram WebApp deep-link target for autobuy OTP)
     miniapp_url: str = "https://ticket-detector-mini.vercel.app"
+    # The bot's @username, for invite and share links.
+    bot_username: str = "railwayuzz_bot"
 
     # ---- Admin alerts
     admin_chat_id: str = ""

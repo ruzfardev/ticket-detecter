@@ -100,6 +100,17 @@ async def _main_loop() -> None:
         except Exception as e:
             logger.exception("onboarding_nudge_unhandled", error=str(e))
         try:
+            if _due("growth_followups", 1800):
+                from app.services import growth
+                pool = get_pool()
+                a = await growth.warn_premium_ending(pool)
+                b = await growth.follow_up_empty_alerts(pool)
+                c = await growth.ask_feedback(pool)
+                if a or b or c:
+                    logger.info("growth_followups_sent", premium_ending=a, empty_alerts=b, feedback=c)
+        except Exception as e:
+            logger.exception("growth_followups_unhandled", error=str(e))
+        try:
             if _due("seat_stats", settings.seat_stats_aggregate_every_s):
                 await seat_stats.aggregate(get_pool())
         except Exception as e:

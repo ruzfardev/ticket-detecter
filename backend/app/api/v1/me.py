@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from app.core.config import settings
 from app.api.deps import current_user, db_pool
-from app.services import user_service
+from app.services import growth, user_service
 from app.services.user_service import UserRow
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -40,6 +40,8 @@ async def get_me(
         "slot": {"max": slot.max, "used": slot.used},
         # Poll cadence for this tier — shown on Home so premium reads as speed.
         "watcher": {"interval_s": _watcher_interval(user.tier)},
+        # Invite a friend: both get +7 days Premium after their first alert.
+        "invite": {"link": growth.ref_link(user.id), "share_url": growth.share_url(user.id, user.lang)},
     }
 
 

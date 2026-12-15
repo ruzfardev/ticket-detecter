@@ -95,14 +95,21 @@ async def record_source(pool: asyncpg.Pool, user_id: int, payload: str | None) -
     src = clean_source(payload)
     if not src:
         return False
+    from app.services.growth import user_id_from_ref
+    inviter = user_id_from_ref(src)
     row = await pool.fetchrow(
         """
-        UPDATE users SET source = $2
+        UPDATE users SET
+          source = $2,
+          referred_by = CASE
+            WHEN $4::bigint IS NOT NULL AND $4::bigint <> id
+                 AND EXISTS (SELECT 1 FROM users r WHERE r.id = $4::bigint)
+            THEN $4::bigint ELSE referred_by END
         WHERE id = $1 AND source IS NULL
           AND created_at > now() - ($3 || ' minutes')::interval
-        RETURNING id
+        RETURNING id, referred_by
         """,
-        user_id, src, str(_SOURCE_WINDOW_MIN),
+        user_id, src, str(_SOURCE_WINDOW_MIN), inviter,
     )
     if row:
         logger.info("user_source_recorded", user_id=user_id, source=src)
