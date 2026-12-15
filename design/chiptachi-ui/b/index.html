@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chiptachi — Mobile UI &amp; UI Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --ink: #080909;
+      --on-ink: #ffffff;
+      --rule-strong: #777777;
+      --rule-mid: #888888;
+      --rule-light: #999999;
+      --divider: #eeeeee;
+      --input-border: #dddddd;
+      --band-pale: #f8f7f8;
+      --band-tickets: #faf9fb;
+      --screen-bg: #f2f2f3;
+      --chip-bg: #f8f8f8;
+      --muted-intro: #858585;
+      --muted: #888888;
+      --caption: #999999;
+      --screen-sub: #666666;
+      --status-watch-bg: #e8f2e8;
+      --status-watch-ink: #789978;
+      --status-pause-bg: #f3f0e6;
+      --status-pause-ink: #958666;
+      --status-hold-bg: #080909;
+      --status-hold-ink: #ffffff;
+      --seat-open-bg: #e5f0e7;
+      --seat-open-ink: #799b80;
+      --seat-taken-bg: #f0f0f0;
+      --seat-taken-ink: #888888;
+      --premium-pill-bg: #fbf5e4;
+      --premium-border: #e6d5b1;
+      --premium-badge-ink: #b39a6d;
+      --premium-card-bg: #fffdf6;
+      --premium-ink: #75603e;
+      --premium-btn-border: #bda678;
+      --bezel: #444444;
+      --bezel-ring: #222222;
+      --notch: #111111;
+      --shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.07);
+      --shadow-phone: 0 12px 28px rgba(0, 0, 0, 0.13);
+      --shadow-input: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Arimo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Showcase Header */
+    .showcase-header {
+      border-bottom: 1px solid var(--rule-strong);
+      padding: 20px 27px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-pill {
+      padding: 5px 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 30px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Section Structure */
+    .section {
+      padding: 40px 27px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .section--pale {
+      background: var(--band-pale);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .section-note {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* UI Kit Grid */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .kit-card {
+      background: var(--paper);
+      border: 1px solid var(--divider);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .kit-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .swatch-box {
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--divider);
+    }
+
+    .swatch-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .swatch-hex {
+      font-size: 10px;
+      color: var(--caption);
+    }
+
+    /* Type Scale */
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .type-row:last-child {
+      border-bottom: none;
+    }
+
+    .type-meta {
+      font-size: 11px;
+      color: var(--caption);
+    }
+
+    /* Buttons & Badges */
+    .kit-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      box-shadow: var(--shadow-pill);
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn--primary {
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+
+    .btn--outline {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--rule-strong);
+    }
+
+    .btn--gold {
+      background: var(--premium-card-bg);
+      color: var(--premium-ink);
+      border: 1px solid var(--premium-btn-border);
+      border-radius: 4px;
+      height: 36px;
+    }
+
+    .btn--full {
+      width: 100%;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .badge--watch {
+      background: var(--status-watch-bg);
+      color: var(--status-watch-ink);
+    }
+
+    .badge--pause {
+      background: var(--status-pause-bg);
+      color: var(--status-pause-ink);
+    }
+
+    .badge--auto {
+      background: var(--chip-bg);
+      color: var(--ink);
+      border: 1px solid var(--input-border);
+    }
+
+    .badge--hold {
+      background: var(--status-hold-bg);
+      color: var(--status-hold-ink);
+    }
+
+    .badge--premium {
+      background: var(--premium-pill-bg);
+      color: var(--premium-badge-ink);
+      border: 1px solid var(--premium-border);
+      border-radius: 4px;
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--chip-bg);
+      border: 1px solid var(--divider);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .chip--active {
+      background: var(--ink);
+      color: var(--on-ink);
+      border-color: var(--ink);
+    }
+
+    /* Inputs */
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 42px;
+      padding: 0 12px;
+      background: var(--paper);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-input);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .input-box span.placeholder {
+      color: var(--caption);
+    }
+
+    /* Phones Showcase */
+    .phones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 390px));
+      justify-content: center;
+      gap: 36px 28px;
+    }
+
+    .phone-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .phone-caption {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .phone-caption-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .state-toggle {
+      display: inline-flex;
+      border: 1px solid var(--input-border);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    .state-toggle button {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .state-toggle button.is-active {
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+
+    /* Phone Frame */
+    .phone {
+      width: 390px;
+      max-width: 100%;
+      aspect-ratio: 390 / 844;
+      background: var(--screen-bg);
+      border: 3px solid var(--bezel);
+      outline: 2px solid var(--bezel-ring);
+      border-radius: 44px;
+      box-shadow: var(--shadow-phone);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 42px;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+
+    .notch {
+      width: 104px;
+      height: 22px;
+      background: var(--notch);
+      border-radius: 0 0 16px 16px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .tg-bar {
+      height: 44px;
+      padding: 0 16px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .tg-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tg-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .screen-body {
+      flex: 1;
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen-body--white {
+      background: var(--paper);
+    }
+
+    /* Profile Row inside Phone */
+    .profile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 0 4px;
+    }
+
+    .profile-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--divider);
+    }
+
+    .profile-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* App Cards */
+    .app-card {
+      background: var(--paper);
+      border: 1px solid var(--divider);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .app-card--highlight {
+      border-color: var(--ink);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .route-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--screen-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Empty State */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .empty-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--screen-sub);
+      max-width: 260px;
+    }
+
+    /* Form Elements inside Phone */
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .train-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+
+    .train-option--selected {
+      border-color: var(--ink);
+      background: var(--chip-bg);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--paper);
+      border: 1px solid var(--divider);
+      border-radius: 12px;
+    }
+
+    .switch {
+      width: 38px;
+      height: 22px;
+      background: var(--ink);
+      border-radius: 20px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: '';
+      width: 16px;
+      height: 16px;
+      background: var(--paper);
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      right: 3px;
+    }
+
+    /* Premium Screen */
+    .premium-card {
+      background: var(--premium-card-bg);
+      border: 1px solid var(--premium-border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .premium-price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--premium-ink);
+    }
+
+    .benefit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--divider);
+      font-size: 13px;
+    }
+
+    .benefit-row:last-child {
+      border-bottom: none;
+    }
+
+    .station-art {
+      width: 100%;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: auto;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 64px;
+      background: var(--paper);
+      border-top: 1px solid var(--divider);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .nav-item--active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      .showcase-header, .section {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .phones-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="showcase-header">
+    <div class="brand-lockup">
+      <svg width="36" height="40" viewBox="0 0 100 110" fill="none" aria-label="Chiptachi">
+        <path d="M74 26C64 14 44 14 30 26C16 38 14 66 28 82C42 98 66 96 78 82C84 75 82 64 72 64C62 64 58 74 64 82C70 90 84 90 90 84" stroke="#080909" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="brand-title">Chiptachi — Mobile UI &amp; UI Kit</div>
+        <div class="brand-sub">Telegram mini-app · O‘zbekiston temir yo‘llari (eticket)</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="meta-pill">390 × 844 px</span>
+      <span>Arimo 400 / 700 · Light &amp; Fast</span>
+    </div>
+  </header>
+
+  <!-- UI Kit Section -->
+  <section class="section section--pale">
+    <div class="section-head">
+      <h1 class="section-title">UI Kit</h1>
+      <span class="section-note">Ranglar, shriftlar, tugmalar, formalar va holat belgilari</span>
+    </div>
+
+    <div class="kit-grid">
+      <!-- Colors -->
+      <div class="kit-card">
+        <div class="kit-label">Ranglar (Palette)</div>
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="swatch-box" style="background:#ffffff"></div>
+            <span class="swatch-name">Paper</span>
+            <span class="swatch-hex">#FFFFFF</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-box" style="background:#080909"></div>
+            <span class="swatch-name">Ink</span>
+            <span class="swatch-hex">#080909</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-box" style="background:#f2f2f3"></div>
+            <span class="swatch-name">Screen</span>
+            <span class="swatch-hex">#F2F2F3</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-box" style="background:#e8f2e8"></div>
+            <span class="swatch-name">Kuzatuvda</span>
+            <span class="swatch-hex">#E8F2E8</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-box" style="background:#f3f0e6"></div>
+            <span class="swatch-name">Pauzada</span>
+            <span class="swatch-hex">#F3F0E6</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-box" style="background:#fffdf6; border-color:#e6d5b1"></div>
+            <span class="swatch-name">Premium</span>
+            <span class="swatch-hex">#FFFDF6</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="kit-card">
+        <div class="kit-label">Shriftlar (Arimo)</div>
+        <div class="type-row">
+          <span style="font-size:20px; font-weight:700; letter-spacing:-0.5px;">Samarqand — Toshkent</span>
+          <span class="type-meta">20px / 700</span>
+        </div>
+        <div class="type-row">
+          <span style="font-size:15px; font-weight:700;">Afrosiyob · 1-vagon</span>
+          <span class="type-meta">15px / 700</span>
+        </div>
+        <div class="type-row">
+          <span style="font-size:14px;">2026-yil 24-fevral</span>
+          <span class="type-meta">14px / 400</span>
+        </div>
+        <div class="type-row">
+          <span style="font-size:12px; color:#888888;">Joy chiqsa xabar beramiz</span>
+          <span class="type-meta">12px / 400</span>
+        </div>
+      </div>
+
+      <!-- Buttons & Chips -->
+      <div class="kit-card">
+        <div class="kit-label">Tugmalar va chiplar</div>
+        <div class="kit-stack">
+          <div class="kit-row">
+            <button class="btn btn--primary" type="button">Yangi xabarnoma</button>
+            <button class="btn btn--outline" type="button">Bekor qilish</button>
+            <button class="btn btn--gold" type="button">Olish</button>
+          </div>
+          <div class="kit-row">
+            <span class="chip chip--active">Afrosiyob</span>
+            <span class="chip">Sharq</span>
+            <span class="chip">Kupé</span>
+            <span class="chip">Ekonom</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Badges & Inputs -->
+      <div class="kit-card">
+        <div class="kit-label">Holat belgilari va kiritish</div>
+        <div class="kit-stack">
+          <div class="kit-row">
+            <span class="badge badge--watch">Kuzatuvda</span>
+            <span class="badge badge--pause">Pauzada</span>
+            <span class="badge badge--auto">Avto-xarid</span>
+            <span class="badge badge--hold">Joy band — to‘lang</span>
+            <span class="badge badge--premium">Premium</span>
+          </div>
+          <div class="input-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Toshkent → Samarqand</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phone Screens Section -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Asosiy ekranlar</h2>
+      <span class="section-note">Telegram mini-ilova · 390px mobil interfeys</span>
+    </div>
+
+    <div class="phones-grid">
+
+      <!-- SCREEN 1: HOME -->
+      <div class="phone-col">
+        <div class="phone-caption">
+          <span class="phone-caption-title">1. Bosh sahifa (Kuzatuv)</span>
+          <div class="state-toggle" role="group" aria-label="Bosh sahifa holati">
+            <button type="button" class="is-active" id="btn-populated" onclick="setHomeState('populated')">Ro‘yxat</button>
+            <button type="button" id="btn-empty" onclick="setHomeState('empty')">Bo‘sh holat</button>
+          </div>
+        </div>
+
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <span>5G</span>
+          </div>
+          <div class="tg-bar">
+            <div>
+              <div class="tg-title">Chiptachi</div>
+              <div class="tg-sub">mini-ilova</div>
+            </div>
+            <span class="badge badge--premium">Premium</span>
+          </div>
+
+          <!-- Populated State -->
+          <div class="screen-body" id="home-populated">
+            <div class="profile-row">
+              <div class="profile-user">
+                <img class="avatar" src="images/1.jpg" alt="Bekzod" data-img="0" />
+                <span class="profile-name">Bekzod</span>
+              </div>
+              <span style="font-size:12px; color:var(--muted);">4 ta kuzatuv</span>
+            </div>
+
+            <div class="app-card app-card--highlight">
+              <div class="card-top">
+                <span class="route-title">Samarqand → Toshkent</span>
+                <span class="badge badge--hold">Joy band — to‘lang</span>
+              </div>
+              <div class="card-meta">
+                <span>Afrosiyob · 24-fevral, 10:10</span>
+                <span class="card-price">1 265 000 so‘m</span>
+              </div>
+            </div>
+
+            <div class="app-card">
+              <div class="card-top">
+                <span class="route-title">Toshkent → Samarqand</span>
+                <span class="badge badge--watch">Kuzatuvda</span>
+              </div>
+              <div class="card-meta">
+                <span>Afrosiyob · 26-fevral</span>
+                <span>Kupé</span>
+              </div>
+            </div>
+
+            <div class="app-card">
+              <div class="card-top">
+                <span class="route-title">Toshkent → Buxoro</span>
+                <span class="badge badge--auto">Avto-xarid</span>
+              </div>
+              <div class="card-meta">
+                <span>Sharq · 28-fevral</span>
+                <span>Ekonom</span>
+              </div>
+            </div>
+
+            <div class="app-card">
+              <div class="card-top">
+                <span class="route-title">Buxoro → Samarqand</span>
+                <span class="badge badge--pause">Pauzada</span>
+              </div>
+              <div class="card-meta">
+                <span>Sharq · 2-mart</span>
+                <span>Kupé</span>
+              </div>
+            </div>
+
+            <button class="btn btn--primary btn--full" type="button" style="margin-top:auto;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Yangi xabarnoma
+            </button>
+          </div>
+
+          <!-- Empty State -->
+          <div class="screen-body hidden" id="home-empty">
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <div class="empty-title">Hali xabarnoma yo‘q</div>
+              <div class="empty-desc">Marshrut, sana va poyezdni tanlang — joy chiqsa xabar beramiz.</div>
+              <button class="btn btn--primary" type="button" style="margin-top:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Yangi xabarnoma
+              </button>
+            </div>
+          </div>
+
+          <nav class="bottom-nav" aria-label="Asosiy menyu">
+            <div class="nav-item nav-item--active">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span>Asosiy</span>
+            </div>
+            <div class="nav-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Chiptalar</span>
+            </div>
+            <div class="nav-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Profil</span>
+            </div>
+          </nav>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: NEW ALERT FLOW -->
+      <div class="phone-col">
+        <div class="phone-caption">
+          <span class="phone-caption-title">2. Yangi xabarnoma</span>
+        </div>
+
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <span>5G</span>
+          </div>
+          <div class="tg-bar">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              <span class="tg-title">Yangi xabarnoma</span>
+            </div>
+          </div>
+
+          <div class="screen-body">
+            <div>
+              <div class="field-label">Marshrut</div>
+              <div class="input-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Toshkent → Samarqand</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label">Sana</div>
+              <div class="input-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>2026-yil 24-fevral</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label">Poyezd</div>
+              <div class="kit-stack" style="gap:8px;">
+                <div class="train-option train-option--selected">
+                  <div>
+                    <div style="font-size:14px; font-weight:700;">Afrosiyob</div>
+                    <div style="font-size:12px; color:var(--screen-sub);">10:10 — 12:25</div>
+                  </div>
+                  <span style="font-size:13px; font-weight:700;">1 265 000 so‘m</span>
+                </div>
+                <div class="train-option">
+                  <div>
+                    <div style="font-size:14px; font-weight:700;">Sharq</div>
+                    <div style="font-size:12px; color:var(--screen-sub);">14:20 — 17:50</div>
+                  </div>
+                  <span style="font-size:13px; font-weight:700;">575 000 so‘m</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label">Vagon turi</div>
+              <div class="kit-row">
+                <span class="chip">Ekonom</span>
+                <span class="chip chip--active">Kupé</span>
+                <span class="chip">Business</span>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div style="font-size:14px; font-weight:700;">Avto-xarid</div>
+                <div style="font-size:11px; color:var(--screen-sub);">Joy chiqsa band qilamiz</div>
+              </div>
+              <div class="switch" aria-label="Avto-xarid yoqilgan"></div>
+            </div>
+
+            <button class="btn btn--primary btn--full" type="button" style="margin-top:auto;">
+              Kuzatuvni boshlash
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: TICKETS / ORDERS -->
+      <div class="phone-col">
+        <div class="phone-caption">
+          <span class="phone-caption-title">3. Chiptalar va to‘lov</span>
+        </div>
+
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <span>5G</span>
+          </div>
+          <div class="tg-bar">
+            <span class="tg-title">Chiptalar</span>
+            <span class="tg-sub">2 ta buyurtma</span>
+          </div>
+
+          <div class="screen-body">
+            <div class="app-card app-card--highlight">
+              <div class="card-top">
+                <span class="route-title">Samarqand → Toshkent</span>
+                <span class="badge badge--hold">Joy band — to‘lang</span>
+              </div>
+              <div class="card-meta">
+                <span>Afrosiyob · 1-vagon, 29-joy</span>
+                <span class="card-price">1 265 000 so‘m</span>
+              </div>
+              <div style="font-size:12px; color:var(--screen-sub);">
+                Karta + SMS kod orqali 12 daqiqa ichida to‘lang.
+              </div>
+              <button class="btn btn--primary btn--full" type="button" style="margin-top:4px;">
+                To‘lash · 1 265 000 so‘m
+              </button>
+            </div>
+
+            <div class="app-card">
+              <div class="card-top">
+                <span class="route-title">Toshkent → Buxoro</span>
+                <span class="badge badge--watch">To‘langan</span>
+              </div>
+              <div class="card-meta">
+                <span>Sharq · 18-fevral, 09:00</span>
+                <span>3-vagon, 14-joy</span>
+              </div>
+            </div>
+          </div>
+
+          <nav class="bottom-nav" aria-label="Asosiy menyu">
+            <div class="nav-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span>Asosiy</span>
+            </div>
+            <div class="nav-item nav-item--active">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Chiptalar</span>
+            </div>
+            <div class="nav-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Profil</span>
+            </div>
+          </nav>
+        </div>
+      </div>
+
+      <!-- SCREEN 4: PREMIUM -->
+      <div class="phone-col">
+        <div class="phone-caption">
+          <span class="phone-caption-title">4. Premium</span>
+        </div>
+
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <span>5G</span>
+          </div>
+          <div class="tg-bar">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              <span class="tg-title">Premium</span>
+            </div>
+          </div>
+
+          <div class="screen-body screen-body--white">
+            <div class="premium-card">
+              <div class="card-top">
+                <span class="badge badge--premium">Premium</span>
+                <span class="premium-price">300 ⭐ / 30 kun</span>
+              </div>
+              <div style="font-size:13px; color:var(--premium-ink);">
+                3 tagacha marshrut kuzatuvi va tezkor xabarnomalar.
+              </div>
+              <button class="btn btn--gold btn--full" type="button">Olish</button>
+            </div>
+
+            <div>
+              <div class="field-label" style="color:var(--premium-ink);">Boshqa imtiyozlar</div>
+              <div class="benefit-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#75603e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Bir vaqtda 10+ yo‘nalishni kuzatish</span>
+              </div>
+              <div class="benefit-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#75603e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Ustuvor avto-xarid navbati</span>
+              </div>
+              <div class="benefit-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#75603e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Shaxsiy menejer yordami</span>
+              </div>
+            </div>
+
+            <img class="station-art" src="images/0.jpg" alt="illustration: two commuters with backpacks walking on a tiled station platform beside a blue train carriage in warm amber light" data-img="1" />
+          </div>
+
+          <nav class="bottom-nav" aria-label="Asosiy menyu">
+            <div class="nav-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span>Asosiy</span>
+            </div>
+            <div class="nav-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Chiptalar</span>
+            </div>
+            <div class="nav-item nav-item--active">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Profil</span>
+            </div>
+          </nav>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    function setHomeState(state) {
+      var populated = document.getElementById('home-populated');
+      var empty = document.getElementById('home-empty');
+      var btnPop = document.getElementById('btn-populated');
+      var btnEmpty = document.getElementById('btn-empty');
+
+      if (state === 'empty') {
+        populated.classList.add('hidden');
+        empty.classList.remove('hidden');
+        btnPop.classList.remove('is-active');
+        btnEmpty.classList.add('is-active');
+      } else {
+        empty.classList.add('hidden');
+        populated.classList.remove('hidden');
+        btnEmpty.classList.remove('is-active');
+        btnPop.classList.add('is-active');
+      }
+    }
+  </script>
+</body>
+</html>

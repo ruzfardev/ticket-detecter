@@ -1,0 +1,52 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s06-sheet { top: 500px; height: 740px; }
+    .s06-hero { padding: 16px; background: linear-gradient(0deg, var(--card), var(--card)); }
+    .s06-hero .n { font-size: 30px; font-weight: 600; line-height: 1; }
+    .s06-hero .n span { font-size: 17px; font-weight: 400; color: var(--muted); }
+    .s06-list .row + .row { border-top: 1px solid #e3e6ef; }
+    .s06-ic { width: 34px; height: 34px; border-radius: 50%; background: #e2f6f2; color: var(--primary-ink); display: flex; align-items: center; justify-content: center; flex: none; }
+    .s06-st { color: var(--primary-ink); }
+    #s06-row3.off .b { color: var(--muted); }
+    #s06-row3.off .s06-ic { background: #fff; color: var(--muted); }
+  </style>
+  <div id="root" data-composition-id="s06" data-width="1080" data-height="1920">
+    <div id="s06-c" class="clip" data-start="0" data-duration="5" data-track-index="1">
+      <h1 class="hl" id="s06-hl"><em>3 tagacha</em><br />kuzatuv</h1>
+      <div class="sheet" id="s06-sheet">
+        <div class="ui">
+          <div class="card s06-hero">
+            <div class="cap">Kuzatuvda</div>
+            <div class="n" style="margin-top: 6px">3 <span>/ 3 slot</span></div>
+            <div style="font-size: 14px; margin-top: 6px">Joy chiqsa — darhol xabar yoki avto-xarid.</div>
+          </div>
+          <div class="cap" style="margin: 16px 2px 8px">Xabarnomalar · <span class="swap"><span id="s06-cntA">3/3</span><span id="s06-cntB" style="opacity:0">2/3</span></span> faol</div>
+          <div class="card s06-list">
+            <div class="row"><span class="s06-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span><div class="grow"><div class="b">Toshkent → Samarqand</div><div class="s"><span class="s06-st">Avto-xarid</span> · 24 dek · 056Ж</div></div><span class="tog on"><i></i></span></div>
+            <div class="row"><span class="s06-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span><div class="grow"><div class="b">Toshkent → Buxoro</div><div class="s"><span class="s06-st">Kuzatuvda</span> · 31 dek · istalgan poyezd</div></div><span class="tog on"><i></i></span></div>
+            <div class="row" id="s06-row3"><span class="s06-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span><div class="grow"><div class="b">Samarqand → Toshkent</div><div class="s"><span class="swap"><span class="s06-st" id="s06-stA">Kuzatuvda</span><span id="s06-stB" style="opacity:0;color:#6c7689">Pauzada</span></span> · 3 yan · 127Ф</div></div><span class="tog on" id="s06-tog3"><i></i></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tap" id="s06-tap"><i></i><b id="s06-ring"></b></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-hl", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.08);
+    tl.fromTo("#s06-sheet", { x: 1100 }, { x: 0, duration: 0.45, ease: "power3.out" }, 0);
+    gsap.set("#s06-tap", { x: 1180, y: 1400, opacity: 0 });
+    // third toggle at ui (322, 262) → canvas
+    const x = 110 + 1.9 * 321, y = 500 + 1.9 * 340;
+    tl.to("#s06-tap", { x: x, y: y, opacity: 1, duration: 0.4, ease: "power2.inOut" }, 2.4);
+    tl.fromTo("#s06-tap i", { scale: 1 }, { scale: 0.82, duration: 0.12, yoyo: true, repeat: 1 }, 2.77);
+    tl.fromTo("#s06-ring", { scale: 0.6, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.45, ease: "power2.out" }, 2.82);
+    tl.set("#s06-tog3", { className: "tog" }, 2.82);
+    tl.set("#s06-row3", { className: "row off" }, 2.82);
+    tl.set(["#s06-stA", "#s06-cntA"], { opacity: 0 }, 2.82);
+    tl.set(["#s06-stB", "#s06-cntB"], { opacity: 1 }, 2.82);
+    tl.to("#s06-tap", { opacity: 0, duration: 0.25 }, 3.3);
+    window.__timelines["s06"] = tl;
+  </script>
+</template>

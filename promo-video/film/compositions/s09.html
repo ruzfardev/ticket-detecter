@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s09-sheet { top: 500px; height: 745px; }
+    .s09-tabs { display: flex; background: var(--card); border-radius: 14px; padding: 4px; margin-top: 12px; }
+    .s09-tabs div { flex: 1; text-align: center; padding: 8px 0; border-radius: 11px; font-size: 14px; color: var(--muted); }
+    .s09-tabs .on { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+    .s09-pass { background: var(--card); border-radius: 16px; padding: 12px 14px; margin-top: 10px; }
+    .s09-pass .tm { font-size: 24px; line-height: 1; }
+    .s09-pass .stn { font-size: 12.5px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
+    .s09-pass .dash { border-top: 1.5px dashed #c9cedb; margin: 10px 0; }
+    .s09-pass .meta { display: flex; justify-content: space-between; align-items: flex-end; }
+    .s09-pdf { font-size: 12px; font-weight: 600; color: var(--primary-ink); background: #e2f6f2; padding: 4px 8px; border-radius: 6px; }
+  </style>
+  <div id="root" data-composition-id="s09" data-width="1080" data-height="1920">
+    <div id="s09-c" class="clip" data-start="0" data-duration="4.3" data-track-index="1">
+      <h1 class="hl" id="s09-hl">Hamma chiptalar<br /><em>bir joyda</em></h1>
+      <div class="sheet" id="s09-sheet">
+        <div class="ui">
+          <div class="t">Chiptalarim</div>
+          <div class="s09-tabs"><div class="on">Kelgusi 2</div><div>O'tgan</div><div>Qaytarilgan</div></div>
+          <div class="s09-pass" id="s09-p1">
+            <div style="display:flex;justify-content:space-between"><span style="font-size:18px">056Ж</span><span class="muted" style="font-size:14px">355 980 so'm</span></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px"><div><div class="tm">19:45</div><div class="stn">Тошкент</div></div><div style="text-align:right"><div class="tm">23:58</div><div class="stn">Самарканд</div></div></div>
+            <div class="dash"></div>
+            <div class="meta"><div><div class="cap">Sana</div><div style="font-size:14px">24-dekabr, payshanba</div></div><div><div class="cap">Vagon</div><div>13</div></div><div><div class="cap">Joy</div><div>033</div></div><span class="s09-pdf" id="s09-pdf1">PDF</span></div>
+          </div>
+          <div class="s09-pass" id="s09-p2">
+            <div style="display:flex;justify-content:space-between"><span style="font-size:18px">766Ф</span><span class="muted" style="font-size:14px">270 000 so'm</span></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px"><div><div class="tm">07:30</div><div class="stn">Самарканд</div></div><div style="text-align:right"><div class="tm">09:43</div><div class="stn">Тошкент</div></div></div>
+            <div class="dash"></div>
+            <div class="meta"><div><div class="cap">Sana</div><div style="font-size:14px">3-yanvar, shanba</div></div><div><div class="cap">Vagon</div><div>04</div></div><div><div class="cap">Joy</div><div>021</div></div><span class="s09-pdf">PDF</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tap" id="s09-tap"><i></i><b id="s09-ring"></b></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s09-hl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.08);
+    tl.fromTo("#s09-sheet", { scale: 1.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 0);
+    tl.fromTo("#s09-p1", { x: 420 }, { x: 0, duration: 0.45, ease: "power3.out" }, 0.25);
+    tl.fromTo("#s09-p2", { x: 420 }, { x: 0, duration: 0.45, ease: "power3.out" }, 0.4);
+    // tap the first ticket's PDF
+    gsap.set("#s09-tap", { x: 1180, y: 1300, opacity: 0 });
+    tl.to("#s09-tap", { x: 110 + 1.9 * 324, y: 500 + 1.9 * 248, opacity: 1, duration: 0.4, ease: "power2.inOut" }, 1.9);
+    tl.fromTo("#s09-tap i", { scale: 1 }, { scale: 0.82, duration: 0.1, yoyo: true, repeat: 1 }, 2.3);
+    tl.fromTo("#s09-ring", { scale: 0.6, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.4, ease: "power2.out" }, 2.35);
+    tl.fromTo("#s09-pdf1", { scale: 1 }, { scale: 1.25, duration: 0.15, yoyo: true, repeat: 1, ease: "power1.out" }, 2.35);
+    tl.to("#s09-tap", { opacity: 0, duration: 0.25 }, 2.9);
+    window.__timelines["s09"] = tl;
+  </script>
+</template>

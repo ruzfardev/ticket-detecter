@@ -1,0 +1,150 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s03-sheet { top: 500px; height: 745px; }
+    .s03-st { position: absolute; left: 16px; right: 16px; top: 16px; }
+    .s03-head .bar { margin: 8px 0 12px; }
+    
+    .s03-route { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; margin-top: 12px; }
+    .s03-route .ic { background: #fff; }
+    .s03-list .row + .row { border-top: 1px solid #e3e6ef; }
+    .s03-hi { background: #e2f6f2; }
+    .s03-cal { padding: 12px 10px; margin-top: 10px; }
+    .s03-cal .mh { font-size: 17px; font-weight: 600; padding: 0 6px 8px; }
+    .s03-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; font-size: 13.5px; }
+    .s03-grid .dw { font-size: 11px; color: var(--muted); }
+    .s03-grid .d { height: 30px; line-height: 30px; border-radius: 50%; margin: 0 3px; }
+    .s03-grid .past { color: #b3b9c6; }
+    #s03-d24 { position: relative; }
+    #s03-d24 i { position: absolute; inset: 0; border-radius: 50%; background: var(--primary); }
+    #s03-d24 span { position: relative; }
+    .s03-train { padding: 12px 14px; margin-top: 10px; }
+    .s03-train .tm { font-size: 22px; color: var(--primary-ink); line-height: 1; }
+    .s03-train .stn { font-size: 12.5px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .s03-conf .row + .row { border-top: 1px solid #e3e6ef; }
+    .s03-conf .row { padding: 9px 14px; }
+    .s03-conf .s { font-size: 12.5px; }
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1080" data-height="1920">
+    <div id="s03-c" class="clip" data-start="0" data-duration="7" data-track-index="1">
+      <h1 class="hl" id="s03-hl"><em>1 daqiqada</em><br />sozlang</h1>
+
+      <div class="sheet" id="s03-sheet">
+        <div class="ui" style="height: 392px">
+          <!-- A: route -->
+          <div class="s03-st" id="s03-a">
+            <div class="s03-head"><div class="cap">1/6 · Marshrut</div><div class="bar"><i id="s03-bar-a" style="width: 16.6%"></i></div></div>
+            <div class="t">Marshrut</div>
+            <div class="card s03-route"><span class="b">Toshkent</span><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span><span class="b">Samarqand</span></div>
+            <div class="card s03-list" style="margin-top: 10px">
+              
+              <div class="row s03-hi"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><div class="grow"><div class="b">Samarqand</div><div class="s">Samarqand</div></div><span class="radio on"></span></div>
+              <div class="row"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><div class="grow"><div class="b">Urganch</div><div class="s">Urganch</div></div></div>
+            </div>
+            <div class="btn" id="s03-btn-a" style="margin-top: 14px">Davom etish</div>
+          </div>
+
+          <!-- B: date -->
+          <div class="s03-st" id="s03-b">
+            <div class="s03-head"><div class="cap">2/6 · Sana</div><div class="bar"><i style="width: 33.3%"></i></div></div>
+            <div class="t">Qachon?</div>
+            <div class="card s03-cal">
+              <div class="mh">Dekabr 2026</div>
+              <div class="s03-grid">
+                <div class="dw">Du</div><div class="dw">Se</div><div class="dw">Cho</div><div class="dw">Pa</div><div class="dw">Ju</div><div class="dw">Sha</div><div class="dw">Ya</div>
+                <div class="d"></div><div class="d past">1</div><div class="d past">2</div><div class="d past">3</div><div class="d past">4</div><div class="d past">5</div><div class="d past">6</div>
+                <div class="d past">7</div><div class="d past">8</div><div class="d past">9</div><div class="d past">10</div><div class="d">11</div><div class="d">12</div><div class="d">13</div>
+                <div class="d">14</div><div class="d">15</div><div class="d">16</div><div class="d">17</div><div class="d">18</div><div class="d">19</div><div class="d">20</div>
+                <div class="d">21</div><div class="d">22</div><div class="d">23</div><div class="d" id="s03-d24"><i id="s03-d24f"></i><span>24</span></div><div class="d">25</div><div class="d">26</div><div class="d">27</div>
+                <div class="d">28</div><div class="d">29</div><div class="d">30</div><div class="d">31</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- C: train -->
+          <div class="s03-st" id="s03-cc">
+            <div class="s03-head"><div class="cap">3/6 · Poyezd</div><div class="bar"><i style="width: 50%"></i></div></div>
+            <div class="t">Poyezd tanlang</div>
+            <div class="card s03-train">
+              <div style="display:flex;align-items:center;gap:8px"><span class="pill" style="background:var(--card-strong)">Yo'lovchi</span><span style="font-size:19px">056Ж</span><span style="flex:1"></span><span class="radio" id="s03-tr-r"></span></div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px"><div><div class="stn">Toshkent</div><div class="tm">19:45</div></div><div style="text-align:right"><div class="stn">Samarqand</div><div class="tm">23:58</div></div></div>
+              <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px"><span>Plaskartli</span><span class="muted">0 ta joy</span></div>
+            </div>
+            <div class="card row" style="margin-top:10px"><span style="color:var(--primary-ink);display:flex"><svg class="ico" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span><div class="grow"><div class="b">Istalgan poyezd</div><div class="s">Qaysi birida joy bo'lsa, xabar beramiz</div></div><span class="radio"></span></div>
+          </div>
+
+          <!-- D: car + berth -->
+          <div class="s03-st" id="s03-d">
+            <div class="s03-head"><div class="cap">4/6 · Vagon</div><div class="bar"><i style="width: 75%"></i></div></div>
+            <div class="t">Vagon turi</div>
+            <div class="card" style="margin-top:10px">
+              <div class="row"><span class="check" id="s03-ck"></span><div class="grow"><div class="b">Plaskartli</div></div></div>
+              <div class="row"><span class="check"></span><div class="grow"><div class="b">Kupe</div></div></div>
+            </div>
+            <div class="cap" style="margin:14px 2px 6px">5/6 · Joy turi</div>
+            <div class="card">
+              <div class="row"><span class="radio" id="s03-lw"></span><div class="grow"><div class="b">Pastki o'rin</div><div class="s">Toq raqamlar · chiqish oson</div></div></div>
+              <div class="row"><span class="radio"></span><div class="grow"><div class="b">Tepa o'rin</div><div class="s">Juft raqamlar · tinchroq</div></div></div>
+            </div>
+          </div>
+
+          <!-- E: confirm -->
+          <div class="s03-st" id="s03-e">
+            <div class="s03-head"><div class="cap">6/6 · Tasdiq</div><div class="bar"><i style="width: 100%"></i></div></div>
+            <div class="t">Tasdiqlash</div>
+            <div class="card s03-conf" style="margin-top:8px">
+              <div class="row"><div class="grow"><div class="b">Toshkent → Samarqand</div><div class="s">Marshrut</div></div></div>
+              <div class="row"><div class="grow"><div class="b">2026-12-24</div><div class="s">Sana</div></div></div>
+              <div class="row"><div class="grow"><div class="b">056Ж</div><div class="s">Poyezd</div></div></div>
+              <div class="row"><div class="grow"><div class="b">Plaskartli · Pastki</div><div class="s">Vagon va joy</div></div></div>
+            </div>
+            <div class="btn" id="s03-save" style="margin-top: 12px">Saqlash</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tap" id="s03-tap"><i></i><b id="s03-ring"></b></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#s03-tap i",{scale:1}); gsap.set("#s03-ring",{scale:0.6,opacity:0});
+    const S = ["#s03-a", "#s03-b", "#s03-cc", "#s03-d", "#s03-e"];
+    gsap.set(S.slice(1), { opacity: 0 });
+    // the sheet rises in
+    tl.fromTo("#s03-hl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s03-sheet", { y: 1300 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0);
+
+    // tap helper: finger arrives, presses (ring), the thing it pressed changes on the press frame
+    function tap(t, x, y) {
+      tl.to("#s03-tap", { x: x, y: y, opacity: 1, duration: 0.3, ease: "power2.inOut" }, t - 0.32);
+      tl.fromTo("#s03-tap i", { scale: 1 }, { scale: 0.82, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, t - 0.05);
+      tl.fromTo("#s03-ring", { scale: 0.6, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.45, ease: "power2.out" }, t);
+    }
+    // swap the screen: old slides left out, new slides in from the right (same app, next step)
+    function step(from, to, t) {
+      tl.to(from, { x: -60, opacity: 0, duration: 0.22, ease: "power2.in" }, t);
+      tl.fromTo(to, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, t + 0.18);
+    }
+    gsap.set("#s03-tap", { x: 1180, y: 1500, opacity: 0 });
+
+    // sheet origin on canvas: (146, 470); ui px x 2.1
+    tap(1.27, 110 + 1.9 * 187, 500 + 1.9 * 337);            // Davom etish
+    step("#s03-a", "#s03-b", 1.45);
+    tap(2.67, 110 + 1.9 * 187, 500 + 1.9 * 280);            // 24
+    tl.fromTo("#s03-d24f", { scale: 0 }, { scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.67);
+    tl.to("#s03-d24 span", { color: "#1c1f33", fontWeight: 700, duration: 0.01 }, 2.67);
+    step("#s03-b", "#s03-cc", 2.95);
+    tap(4.07, 110 + 1.9 * 334, 500 + 1.9 * 127);            // train radio
+    tl.set("#s03-tr-r", { className: "radio on" }, 4.07);
+    step("#s03-cc", "#s03-d", 4.35);
+    tap(5.47, 110 + 1.9 * 40, 500 + 1.9 * 124);             // Plaskartli
+    tl.set("#s03-ck", { className: "check on" }, 5.47);
+    tl.set("#s03-lw", { className: "radio on" }, 5.62);
+    step("#s03-d", "#s03-e", 5.75);
+    tap(6.37, 110 + 1.9 * 187, 500 + 1.9 * 357);            // Saqlash
+    tl.fromTo("#s03-save", { scale: 1 }, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 }, 6.37);
+    tl.to("#s03-tap", { opacity: 0, duration: 0.2 }, 6.6);
+    window.__timelines["s03"] = tl;
+  </script>
+</template>

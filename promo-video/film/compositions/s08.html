@@ -1,0 +1,85 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s08-sheet { top: 500px; height: 745px; }
+    .s08-timer { border-radius: 16px; border: 1px solid rgba(1, 195, 167, 0.35); background: rgba(1, 195, 167, 0.1); padding: 14px; }
+    .s08-timer .mm { font-family: "JetBrains Mono", monospace; font-size: 40px; font-weight: 500; line-height: 1; margin-top: 6px; }
+    .s08-timer .barbg { height: 6px; border-radius: 6px; background: #dfe4ec; margin-top: 12px; overflow: hidden; }
+    .s08-timer .barbg i { display: block; height: 100%; width: 100%; background: var(--primary); transform-origin: 0 50%; }
+    .s08-det .row + .row { border-top: 1px solid #e3e6ef; }
+    .s08-det .row { padding: 9px 14px; }
+    #s08-paid { position: absolute; left: 16px; right: 16px; top: 16px; text-align: center; }
+    .s08-pass { margin: 26px auto 0; width: 230px; border-radius: 14px; background: var(--card); padding: 16px; text-align: left; position: relative; }
+    .s08-pass .tn { font-size: 22px; font-weight: 600; }
+    .s08-pass .dash { border-top: 2px dashed #c9cedb; margin: 12px 0; }
+    .s08-ok { position: absolute; right: -14px; bottom: -14px; width: 46px; height: 46px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; }
+    #s08-slot { position: absolute; left: 50%; top: 0; width: 260px; margin-left: -130px; height: 8px; border-radius: 8px; background: #2d3142; }
+    #s08-clipwin { position: absolute; left: 0; right: 0; top: 4px; height: 330px; overflow: hidden; }
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1080" data-height="1920">
+    <div id="s08-c" class="clip" data-start="0" data-duration="6.5" data-track-index="1">
+      <h1 class="hl" id="s08-hl">Joyni o'zi<br /><em>band qiladi</em></h1>
+      <div class="sheet" id="s08-sheet">
+        <div class="ui">
+          <div id="s08-order">
+            <div class="s08-timer">
+              <div class="s">Joy band — bank sahifasida to'lang</div>
+              <div class="mm"><span id="s08-mm">11:58</span></div>
+              <div class="barbg"><i id="s08-bar"></i></div>
+            </div>
+            <div class="card s08-det" style="margin-top: 10px">
+              <div class="row"><div class="grow"><div class="b">056Ж · Vagon 13</div><div class="s">Joylar: 33, 35</div></div></div>
+              <div class="row"><div class="grow"><div class="b">Aziz Karimov, Malika Karimova</div><div class="s">Yo'lovchilar · 2 ta</div></div></div>
+              <div class="row"><div class="grow"><div class="b">355 980 so'm</div><div class="s">Narx</div></div></div>
+            </div>
+            <div class="btn" id="s08-pay" style="margin-top: 12px"><svg class="ico" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg> To'lash</div>
+          </div>
+          <div id="s08-paid">
+            <div style="position: relative; height: 340px">
+              <div id="s08-slot"></div>
+              <div id="s08-clipwin">
+                <div class="s08-pass" id="s08-pass">
+                  <div class="tn">056Ж</div>
+                  <div class="s">24-dekabr, payshanba</div>
+                  <div class="dash"></div>
+                  <div style="display:flex;gap:26px"><div><div class="cap">Vagon</div><div class="b">13</div></div><div><div class="cap">Joy</div><div class="b">33, 35</div></div></div>
+                  <div class="s08-ok" id="s08-ok">✓</div>
+                </div>
+              </div>
+            </div>
+            <div class="t" style="font-size: 22px; font-weight: 600">Chipta sotib olindi!</div>
+          </div>
+        </div>
+      </div>
+      <div class="tap" id="s08-tap"><i></i><b id="s08-ring"></b></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#s08-paid", { opacity: 0 });
+    tl.fromTo("#s08-hl", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s08-sheet", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 0);
+    // the hold counts down while the user decides
+    const clock = { s: 718 };
+    const paint = () => {
+      const v = Math.max(0, Math.round(clock.s));
+      document.getElementById("s08-mm").textContent =
+        String(Math.floor(v / 60)).padStart(2, "0") + ":" + String(v % 60).padStart(2, "0");
+    };
+    tl.fromTo(clock, { s: 718 }, { s: 715, duration: 2.95, ease: "none", onUpdate: paint }, 0);
+    tl.fromTo("#s08-bar", { scaleX: 0.998 }, { scaleX: 0.993, duration: 2.95, ease: "none" }, 0);
+    // tap To'lash (ui 187, 296)
+    gsap.set("#s08-tap", { x: 1180, y: 1450, opacity: 0 });
+    tl.to("#s08-tap", { x: 110 + 1.9 * 187, y: 500 + 1.9 * 341, opacity: 1, duration: 0.35, ease: "power2.inOut" }, 2.65);
+    tl.fromTo("#s08-tap i", { scale: 1 }, { scale: 0.82, duration: 0.1, yoyo: true, repeat: 1 }, 2.97);
+    tl.fromTo("#s08-ring", { scale: 0.6, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.4, ease: "power2.out" }, 3.02);
+    tl.fromTo("#s08-pay", { scale: 1 }, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 }, 3.02);
+    tl.to("#s08-tap", { opacity: 0, duration: 0.2 }, 3.3);
+    // paid: the order folds away, a boarding pass prints out of the slot
+    tl.to("#s08-order", { opacity: 0, y: -30, duration: 0.25, ease: "power2.in" }, 3.35);
+    tl.to("#s08-paid", { opacity: 1, duration: 0.2 }, 3.5);
+    tl.fromTo("#s08-pass", { y: -300 }, { y: 0, duration: 0.9, ease: "power2.out" }, 3.55);
+    tl.fromTo("#s08-ok", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)" }, 4.45);
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

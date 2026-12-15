@@ -1,0 +1,2950 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"end-extra\"> is a timeline element that contains nested <div id=\"ny-gift\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#end-extra",
+        "dataAttributes": {},
+        "sourceFile": "/Users/farrux/Documents/github/ticket-detecter/promo-video/film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"end-extra\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s01-list\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s01-list",
+        "dataAttributes": {},
+        "sourceFile": "/Users/farrux/Documents/github/ticket-detecter/promo-video/film/compositions/s01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.1s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s01-spin\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s01-spin",
+        "dataAttributes": {},
+        "sourceFile": "/Users/farrux/Documents/github/ticket-detecter/promo-video/film/compositions/s01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.1s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 4 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/farrux/Documents/github/ticket-detecter/promo-video/film/compositions/s01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "5 tl.fromTo() calls target \"#s03-tap i\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s03-tap i",
+        "dataAttributes": {},
+        "sourceFile": "/Users/farrux/Documents/github/ticket-detecter/promo-video/film/compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.22s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "5 tl.fromTo() calls target \"#s03-ring\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s03-ring",
+        "dataAttributes": {},
+        "sourceFile": "/Users/farrux/Documents/github/ticket-detecter/promo-video/film/compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.27s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "3 tl.fromTo() calls target \"#s07-tap i\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s07-tap i",
+        "dataAttributes": {},
+        "sourceFile": "/Users/farrux/Documents/github/ticket-detecter/promo-video/film/compositions/s07.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.02s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "3 tl.fromTo() calls target \"#s07-ring\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s07-ring",
+        "dataAttributes": {},
+        "sourceFile": "/Users/farrux/Documents/github/ticket-detecter/promo-video/film/compositions/s07.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.07s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      }
+    ],
+    "filesScanned": 12
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 27,
+    "infoCount": 5,
+    "findings": [
+      {
+        "selector": "#s01-hl",
+        "dataAttributes": {
+          "data-start": "0",
+          "data-duration": "5",
+          "data-track-index": "1"
+        },
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 80,
+          "y": 292,
+          "width": 662.95,
+          "height": 165.47
+        },
+        "time": 3.25,
+        "rect": {
+          "left": 80,
+          "top": 292,
+          "right": 742.95,
+          "bottom": 457.47,
+          "width": 662.95,
+          "height": 165.47
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Chipta topolmayapsizmi?",
+        "message": "<h1> \"Chipta topolmayapsizmi?\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 3.25,
+        "lastSeen": 3.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "selector": "#s01-count",
+        "dataAttributes": {
+          "data-start": "0",
+          "data-duration": "5",
+          "data-track-index": "2"
+        },
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 80,
+          "y": 462,
+          "width": 572.98,
+          "height": 44
+        },
+        "time": 3.25,
+        "rect": {
+          "left": 80,
+          "top": 462,
+          "right": 652.98,
+          "bottom": 506,
+          "width": 572.98,
+          "height": 44
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Sahifani -marta yangiladingiz… 45",
+        "message": "<p> \"Sahifani -marta yangiladingiz… 45\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 3.25,
+        "lastSeen": 3.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "selector": "#s02-word",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": 174.19,
+          "y": -377.2,
+          "width": 603.61,
+          "height": 160
+        },
+        "time": 9.75,
+        "rect": {
+          "left": 174.19,
+          "top": -377.2,
+          "right": 777.8,
+          "bottom": -217.2,
+          "width": 603.61,
+          "height": 160
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Chiptachi",
+        "message": "<div> \"Chiptachi\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.75,
+        "lastSeen": 9.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.75
+        ]
+      },
+      {
+        "selector": "#s02-line",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": 197.27,
+          "y": -184.2,
+          "width": 557.46,
+          "height": 129.79
+        },
+        "time": 9.75,
+        "rect": {
+          "left": 197.27,
+          "top": -184.2,
+          "right": 754.73,
+          "bottom": -54.41,
+          "width": 557.46,
+          "height": 129.79
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Bo'sh joyni siz uchunkuzatadi",
+        "message": "<div> \"Bo'sh joyni siz uchunkuzatadi\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.75,
+        "lastSeen": 9.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.75
+        ]
+      },
+      {
+        "selector": "#s03-hl",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 80,
+          "y": 292,
+          "width": 430.03,
+          "height": 186.67
+        },
+        "time": 16.25,
+        "rect": {
+          "left": 80,
+          "top": 292,
+          "right": 510.03,
+          "bottom": 478.67,
+          "width": 430.03,
+          "height": 186.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "sozlang 1 daqiqada",
+        "message": "<h1> \"sozlang 1 daqiqada\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 16.25,
+        "lastSeen": 16.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.25
+        ]
+      },
+      {
+        "selector": "#s05-hl",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 80,
+          "y": 292,
+          "width": 704.31,
+          "height": 186.67
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 80,
+          "top": 292,
+          "right": 784.31,
+          "bottom": 478.67,
+          "width": 704.31,
+          "height": 186.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Joy chiqishi bilan darhol xabar",
+        "message": "<h1> \"Joy chiqishi bilan darhol xabar\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 532,
+          "width": 150.31,
+          "height": 39
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 532,
+          "right": 264.31,
+          "bottom": 571,
+          "width": 150.31,
+          "height": 39
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Chiptachi",
+        "message": "<div> \"Chiptachi\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 584.16,
+          "width": 420.7,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 584.16,
+          "right": 534.7,
+          "bottom": 625.16,
+          "width": 420.7,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "🎉 Bo'sh joy topildi — 4 ta",
+        "message": "<div> \"🎉 Bo'sh joy topildi — 4 ta\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 631.06,
+          "width": 435.59,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 631.06,
+          "right": 549.59,
+          "bottom": 672.06,
+          "width": 435.59,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "📍 Toshkent → Samarqand",
+        "message": "<div> \"📍 Toshkent → Samarqand\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 677.97,
+          "width": 234.44,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 677.97,
+          "right": 348.44,
+          "bottom": 718.97,
+          "width": 234.44,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "📅 2026-12-24",
+        "message": "<div> \"📅 2026-12-24\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 724.88,
+          "width": 319.7,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 724.88,
+          "right": 433.7,
+          "bottom": 765.88,
+          "width": 319.7,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "🚂 · Yo'lovchi 056Ж",
+        "message": "<div> \"🚂 · Yo'lovchi 056Ж\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(6)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 771.78,
+          "width": 274.72,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 771.78,
+          "right": 388.72,
+          "bottom": 812.78,
+          "width": 274.72,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "🕐 19:45 → 23:58",
+        "message": "<div> \"🕐 19:45 → 23:58\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "div.rule",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 818.69,
+          "width": 484.52,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 818.69,
+          "right": 598.52,
+          "bottom": 859.69,
+          "width": 484.52,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "━━━━━━━━━━━━━━━",
+        "message": "<div> \"━━━━━━━━━━━━━━━\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(8)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 865.59,
+          "width": 309.89,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 865.59,
+          "right": 423.89,
+          "bottom": 906.59,
+          "width": 309.89,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "🚃 — 4 ta Vagon 13",
+        "message": "<div> \"🚃 — 4 ta Vagon 13\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(9)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 912.5,
+          "width": 344.69,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 912.5,
+          "right": 458.69,
+          "bottom": 953.5,
+          "width": 344.69,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "⬇️ pastki (2): 33, 35",
+        "message": "<div> \"⬇️ pastki (2): 33, 35\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s05-msg > div:nth-of-type(10)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 114,
+          "y": 959.41,
+          "width": 320.83,
+          "height": 41
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 114,
+          "top": 959.41,
+          "right": 434.83,
+          "bottom": 1000.41,
+          "width": 320.83,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "⬆️ tepa (2): 34, 36",
+        "message": "<div> \"⬆️ tepa (2): 34, 36\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "div.time",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 784.03,
+          "y": 1012.31,
+          "width": 61.97,
+          "height": 29
+        },
+        "time": 22.75,
+        "rect": {
+          "left": 784.03,
+          "top": 1012.31,
+          "right": 846,
+          "bottom": 1041.31,
+          "width": 61.97,
+          "height": 29
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "21:04",
+        "message": "<div> \"21:04\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 22.75,
+        "lastSeen": 22.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          22.75
+        ]
+      },
+      {
+        "selector": "#s06-hl",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s06.html",
+        "bbox": {
+          "x": 80,
+          "y": 292,
+          "width": 401.73,
+          "height": 186.67
+        },
+        "time": 29.25,
+        "rect": {
+          "left": 80,
+          "top": 292,
+          "right": 481.73,
+          "bottom": 478.67,
+          "width": 401.73,
+          "height": 186.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "kuzatuv 3 tagacha",
+        "message": "<h1> \"kuzatuv 3 tagacha\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 29.25,
+        "lastSeen": 29.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          29.25
+        ]
+      },
+      {
+        "selector": "#s07-hl",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 80,
+          "y": 292,
+          "width": 472.23,
+          "height": 186.67
+        },
+        "time": 35.75,
+        "rect": {
+          "left": 80,
+          "top": 292,
+          "right": 552.23,
+          "bottom": 478.67,
+          "width": 472.23,
+          "height": 186.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Oila bilan yonma-yon",
+        "message": "<h1> \"Oila bilan yonma-yon\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 35.75,
+        "lastSeen": 35.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          35.75
+        ]
+      },
+      {
+        "selector": "#s08-hl",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s08.html",
+        "bbox": {
+          "x": 80,
+          "y": 292,
+          "width": 445.33,
+          "height": 186.67
+        },
+        "time": 42.25,
+        "rect": {
+          "left": 80,
+          "top": 292,
+          "right": 525.33,
+          "bottom": 478.67,
+          "width": 445.33,
+          "height": 186.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Joyni o'zi band qiladi",
+        "message": "<h1> \"Joyni o'zi band qiladi\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 42.25,
+        "lastSeen": 42.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.25
+        ]
+      },
+      {
+        "selector": "#s10-hl",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 80,
+          "y": 292,
+          "width": 532.73,
+          "height": 186.67
+        },
+        "time": 48.75,
+        "rect": {
+          "left": 80,
+          "top": 292,
+          "right": 612.73,
+          "bottom": 478.67,
+          "width": 532.73,
+          "height": 186.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Safarni eslatib turadi",
+        "message": "<h1> \"Safarni eslatib turadi\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 48.75,
+        "lastSeen": 48.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.75
+        ]
+      },
+      {
+        "selector": "#s10-msg > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 114,
+          "y": 532,
+          "width": 150.31,
+          "height": 39
+        },
+        "time": 48.75,
+        "rect": {
+          "left": 114,
+          "top": 532,
+          "right": 264.31,
+          "bottom": 571,
+          "width": 150.31,
+          "height": 39
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Chiptachi",
+        "message": "<div> \"Chiptachi\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 48.75,
+        "lastSeen": 48.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.75
+        ]
+      },
+      {
+        "selector": "#s10-msg > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 114,
+          "y": 584.16,
+          "width": 245.59,
+          "height": 41
+        },
+        "time": 48.75,
+        "rect": {
+          "left": 114,
+          "top": 584.16,
+          "right": 359.59,
+          "bottom": 625.16,
+          "width": 245.59,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "🚂 Ertaga safar",
+        "message": "<div> \"🚂 Ertaga safar\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 48.75,
+        "lastSeen": 48.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.75
+        ]
+      },
+      {
+        "selector": "#s10-msg > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 114,
+          "y": 645.06,
+          "width": 424.63,
+          "height": 41
+        },
+        "time": 48.75,
+        "rect": {
+          "left": 114,
+          "top": 645.06,
+          "right": 538.63,
+          "bottom": 686.06,
+          "width": 424.63,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "📍 Toshkent → Samarqand",
+        "message": "<div> \"📍 Toshkent → Samarqand\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 48.75,
+        "lastSeen": 48.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.75
+        ]
+      },
+      {
+        "selector": "#s10-msg > div:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 114,
+          "y": 691.97,
+          "width": 317.47,
+          "height": 41
+        },
+        "time": 48.75,
+        "rect": {
+          "left": 114,
+          "top": 691.97,
+          "right": 431.47,
+          "bottom": 732.97,
+          "width": 317.47,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "📅 24-dekabr, 19:45",
+        "message": "<div> \"📅 24-dekabr, 19:45\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 48.75,
+        "lastSeen": 48.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.75
+        ]
+      },
+      {
+        "selector": "#s10-msg > div:nth-of-type(6)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 114,
+          "y": 738.88,
+          "width": 626.58,
+          "height": 41
+        },
+        "time": 48.75,
+        "rect": {
+          "left": 114,
+          "top": 738.88,
+          "right": 740.58,
+          "bottom": 779.88,
+          "width": 626.58,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "🚆 Poyezd 056Ж · vagon 13 · joy 33, 35",
+        "message": "<div> \"🚆 Poyezd 056Ж · vagon 13 · joy 33, 35\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 48.75,
+        "lastSeen": 48.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.75
+        ]
+      },
+      {
+        "selector": "#s10-msg > div:nth-of-type(8)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 114,
+          "y": 799.78,
+          "width": 310.94,
+          "height": 41
+        },
+        "time": 48.75,
+        "rect": {
+          "left": 114,
+          "top": 799.78,
+          "right": 424.94,
+          "bottom": 840.78,
+          "width": 310.94,
+          "height": 41
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Chipta PDF quyida.",
+        "message": "<div> \"Chipta PDF quyida.\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 48.75,
+        "lastSeen": 48.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.75
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 3.25,
+        "selector": "#s01-ui",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 110,
+          "top": 540,
+          "right": 822.5,
+          "bottom": 1284.18,
+          "width": 712.5,
+          "height": 744.18
+        },
+        "containerSelector": "#s01-sheet",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 110,
+          "top": 540,
+          "right": 823,
+          "bottom": 1240,
+          "width": 713,
+          "height": 700
+        },
+        "overflow": {
+          "bottom": 44.18
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 110,
+          "y": 540,
+          "width": 712.5,
+          "height": 744.18
+        },
+        "firstSeen": 3.25,
+        "lastSeen": 3.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 9.75,
+        "selector": "#s02-line",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 197.27,
+          "top": -184.2,
+          "right": 754.73,
+          "bottom": -54.41,
+          "width": 557.46,
+          "height": 129.79
+        },
+        "containerSelector": "#root",
+        "text": "Bo'sh joyni siz uchunkuzatadi",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 184.2
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": 197.27,
+          "y": -184.2,
+          "width": 557.46,
+          "height": 129.79
+        },
+        "firstSeen": 9.75,
+        "lastSeen": 9.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.75
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 20.916,
+        "selector": "#s05-hl",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 80,
+          "top": 274.41,
+          "right": 784.31,
+          "bottom": 375.41,
+          "width": 704.31,
+          "height": 101
+        },
+        "containerSelector": "#s05-msg > div:nth-of-type(3)",
+        "text": "Joy chiqishi bilan darhol xabar",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 80,
+          "y": 274.41,
+          "width": 704.31,
+          "height": 101
+        },
+        "firstSeen": 20.916,
+        "lastSeen": 20.916,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.916
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 20.916,
+        "selector": "#s05-hl > em:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 80,
+          "top": 360.09,
+          "right": 593.14,
+          "bottom": 461.09,
+          "width": 513.14,
+          "height": 101
+        },
+        "containerSelector": "#s05-msg > div:nth-of-type(5)",
+        "text": "darhol xabar",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 80,
+          "y": 360.09,
+          "width": 513.14,
+          "height": 101
+        },
+        "firstSeen": 20.916,
+        "lastSeen": 20.916,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.916
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 35.75,
+        "selector": "#s07-sheet > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 110,
+          "top": 500,
+          "right": 822.5,
+          "bottom": 1261.78,
+          "width": 712.5,
+          "height": 761.78
+        },
+        "containerSelector": "#s07-sheet",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 110,
+          "top": 500,
+          "right": 823,
+          "bottom": 1245,
+          "width": 713,
+          "height": 745
+        },
+        "overflow": {
+          "bottom": 16.78
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 110,
+          "y": 500,
+          "width": 712.5,
+          "height": 761.78
+        },
+        "firstSeen": 35.75,
+        "lastSeen": 35.75,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          35.75
+        ]
+      }
+    ],
+    "duration": 58.5,
+    "samples": [
+      3.25,
+      9.75,
+      16.25,
+      22.75,
+      29.25,
+      35.75,
+      42.25,
+      48.75,
+      55.25
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 32,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 9,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.86:1; WCAG AA requires 4.5:1.",
+        "text": "07:30",
+        "fg": "rgb(1,137,122)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 3.86,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(1,125,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 167,
+          "y": 892.0821533203125,
+          "width": 144.34063720703125,
+          "height": 41.79998779296875
+        },
+        "time": 3.25,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.86:1; WCAG AA requires 4.5:1.",
+        "text": "09:43",
+        "fg": "rgb(1,137,122)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 3.86,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(1,125,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 594.856201171875,
+          "y": 892.0821533203125,
+          "width": 170.643798828125,
+          "height": 41.79998779296875
+        },
+        "time": 3.25,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.54:1; WCAG AA requires 4.5:1.",
+        "text": "Joy qolmagan",
+        "fg": "rgb(217,83,79)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 3.54,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(188,72,68)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(5) > div:nth-of-type(3) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 584.8515625,
+          "y": 949.0821533203125,
+          "width": 180.6484375,
+          "height": 35.8922119140625
+        },
+        "time": 3.25,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.86:1; WCAG AA requires 4.5:1.",
+        "text": "08:05",
+        "fg": "rgb(1,137,122)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 3.86,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(1,125,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(6) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 167,
+          "y": 1141.7540283203125,
+          "width": 144.34063720703125,
+          "height": 41.7999267578125
+        },
+        "time": 3.25,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.86:1; WCAG AA requires 4.5:1.",
+        "text": "11:20",
+        "fg": "rgb(1,137,122)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 3.86,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(1,125,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(6) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 594.856201171875,
+          "y": 1141.7540283203125,
+          "width": 170.643798828125,
+          "height": 41.7999267578125
+        },
+        "time": 3.25,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.54:1; WCAG AA requires 4.5:1.",
+        "text": "Joy qolmagan",
+        "fg": "rgb(217,83,79)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 3.54,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(188,72,68)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(6) > div:nth-of-type(3) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 584.8515625,
+          "y": 1198.7540283203125,
+          "width": 180.6484375,
+          "height": 35.8922119140625
+        },
+        "time": 3.25,
+        "times": [
+          3.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.86:1; WCAG AA requires 4.5:1.",
+        "text": "Avto-xarid",
+        "fg": "rgb(1,137,122)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 3.86,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(1,125,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(8) > div > div > div:nth-of-type(1) > div > div:nth-of-type(3) > div:nth-of-type(1) > div > div:nth-of-type(2) > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s06.html",
+        "bbox": {
+          "x": 254.39999389648438,
+          "y": 877.8922119140625,
+          "width": 121.06561279296875,
+          "height": 30.4000244140625
+        },
+        "time": 29.25,
+        "times": [
+          29.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.86:1; WCAG AA requires 4.5:1.",
+        "text": "Kuzatuvda",
+        "fg": "rgb(1,137,122)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 3.86,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(1,125,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(8) > div > div > div:nth-of-type(1) > div > div:nth-of-type(3) > div:nth-of-type(2) > div > div:nth-of-type(2) > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s06.html",
+        "bbox": {
+          "x": 254.39999389648438,
+          "y": 997.2062377929688,
+          "width": 122.96560668945312,
+          "height": 30.39996337890625
+        },
+        "time": 29.25,
+        "times": [
+          29.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 4.08:1; WCAG AA requires 4.5:1.",
+        "text": "Pauzada",
+        "fg": "rgb(108,118,137)",
+        "bg": "rgb(240,242,247)",
+        "ratio": 4.08,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(102,111,129)",
+        "large": false,
+        "selector": "#s06-stB",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s06.html",
+        "bbox": {
+          "x": 254.39999389648438,
+          "y": 1149.859375,
+          "width": 122.96563720703125,
+          "height": 33.339111328125
+        },
+        "time": 29.25,
+        "times": [
+          29.25
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      3.25,
+      16.25,
+      29.25,
+      42.25,
+      55.25
+    ],
+    "checked": 66,
+    "passed": 57
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 12,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 12 text elements stay under it for 0.5 s or more, the smallest \"Afrosiyob\" at 23 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Afrosiyob",
+        "selector": "#s01-list > div:nth-of-type(5) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 182.2,
+          "y": 805.2,
+          "width": 107.38,
+          "height": 28.5
+        },
+        "time": 0,
+        "times": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3.25,
+          3.25
+        ],
+        "fontPx": 22.8,
+        "floorPx": 28,
+        "seconds": 5,
+        "elements": [
+          {
+            "selector": "#s01-list > div:nth-of-type(5) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Afrosiyob",
+            "fontPx": 22.8,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(6) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Sharq",
+            "fontPx": 22.8,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(1)",
+            "text": "3/6 · Poyezd",
+            "fontPx": 23.75,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Toshkent",
+            "fontPx": 23.75,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Samarqand",
+            "fontPx": 23.75,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(6) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Toshkent",
+            "fontPx": 23.75,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(6) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Samarqand",
+            "fontPx": 23.75,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(4)",
+            "text": "Toshkent → Samarqand · 30-dekabr",
+            "fontPx": 26.6,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(5) > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "O'rindiqli",
+            "fontPx": 26.6,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(5) > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Joy qolmagan",
+            "fontPx": 26.6,
+            "time": 0,
+            "seconds": 5
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(6) > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "O'rindiqli",
+            "fontPx": 26.6,
+            "time": 3.25,
+            "seconds": 1.75
+          },
+          {
+            "selector": "#s01-list > div:nth-of-type(6) > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Joy qolmagan",
+            "fontPx": 26.6,
+            "time": 3.25,
+            "seconds": 1.75
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 58 text elements stay under it for 0.5 s or more, the smallest \"Du\" at 21 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Du",
+        "selector": "div.s03-grid > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 228.89,
+          "y": 775.32,
+          "width": 27.46,
+          "height": 26.6
+        },
+        "time": 11.5,
+        "times": [
+          9.875,
+          9.875,
+          9.875,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          11.5,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          14.5,
+          14.5,
+          14.5,
+          14.5,
+          15.875,
+          15.875,
+          15.875,
+          15.875,
+          15.875
+        ],
+        "fontPx": 20.9,
+        "floorPx": 28,
+        "seconds": 1.5,
+        "elements": [
+          {
+            "selector": "div.s03-grid > div:nth-of-type(1)",
+            "text": "Du",
+            "fontPx": 20.9,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(2)",
+            "text": "Se",
+            "fontPx": 20.9,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(3)",
+            "text": "Cho",
+            "fontPx": 20.9,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(4)",
+            "text": "Pa",
+            "fontPx": 20.9,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(5)",
+            "text": "Ju",
+            "fontPx": 20.9,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(6)",
+            "text": "Sha",
+            "fontPx": 20.9,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(7)",
+            "text": "Ya",
+            "fontPx": 20.9,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.card.s03-train > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Yo'lovchi",
+            "fontPx": 22.8,
+            "time": 13,
+            "seconds": 1.375
+          },
+          {
+            "selector": "#s03-a > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "1/6 · Marshrut",
+            "fontPx": 23.75,
+            "time": 9.875,
+            "seconds": 1.625
+          },
+          {
+            "selector": "#s03-b > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "2/6 · Sana",
+            "fontPx": 23.75,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "#s03-cc > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "3/6 · Poyezd",
+            "fontPx": 23.75,
+            "time": 13,
+            "seconds": 1.375
+          },
+          {
+            "selector": "div.card.s03-train > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Toshkent",
+            "fontPx": 23.75,
+            "time": 13,
+            "seconds": 1.375
+          },
+          {
+            "selector": "div.card.s03-train > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Samarqand",
+            "fontPx": 23.75,
+            "time": 13,
+            "seconds": 1.375
+          },
+          {
+            "selector": "#s03-d > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "4/6 · Vagon",
+            "fontPx": 23.75,
+            "time": 14.5,
+            "seconds": 1.25
+          },
+          {
+            "selector": "#s03-d > div:nth-of-type(4)",
+            "text": "5/6 · Joy turi",
+            "fontPx": 23.75,
+            "time": 14.5,
+            "seconds": 1.25
+          },
+          {
+            "selector": "#s03-e > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "6/6 · Tasdiq",
+            "fontPx": 23.75,
+            "time": 15.875,
+            "seconds": 1
+          },
+          {
+            "selector": "div.card.s03-conf > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Marshrut",
+            "fontPx": 23.75,
+            "time": 15.875,
+            "seconds": 1
+          },
+          {
+            "selector": "div.card.s03-conf > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Sana",
+            "fontPx": 23.75,
+            "time": 15.875,
+            "seconds": 1
+          },
+          {
+            "selector": "div.card.s03-conf > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Poyezd",
+            "fontPx": 23.75,
+            "time": 15.875,
+            "seconds": 1
+          },
+          {
+            "selector": "div.card.s03-conf > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Vagon va joy",
+            "fontPx": 23.75,
+            "time": 15.875,
+            "seconds": 1
+          },
+          {
+            "selector": "div.row.s03-hi > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Samarqand",
+            "fontPx": 24.7,
+            "time": 9.875,
+            "seconds": 1.625
+          },
+          {
+            "selector": "div.card.s03-list > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Urganch",
+            "fontPx": 24.7,
+            "time": 9.875,
+            "seconds": 1.625
+          },
+          {
+            "selector": "div.card.row > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Qaysi birida joy bo'lsa, xabar beramiz",
+            "fontPx": 24.7,
+            "time": 13,
+            "seconds": 1.375
+          },
+          {
+            "selector": "#s03-d > div:nth-of-type(5) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Toq raqamlar · chiqish oson",
+            "fontPx": 24.7,
+            "time": 14.5,
+            "seconds": 1.25
+          },
+          {
+            "selector": "#s03-d > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Juft raqamlar · tinchroq",
+            "fontPx": 24.7,
+            "time": 14.5,
+            "seconds": 1.25
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(9)",
+            "text": "1",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(10)",
+            "text": "2",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(11)",
+            "text": "3",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(12)",
+            "text": "4",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(13)",
+            "text": "5",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(14)",
+            "text": "6",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(15)",
+            "text": "7",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(16)",
+            "text": "8",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(17)",
+            "text": "9",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(18)",
+            "text": "10",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(19)",
+            "text": "11",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(20)",
+            "text": "12",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(21)",
+            "text": "13",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(22)",
+            "text": "14",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(23)",
+            "text": "15",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(24)",
+            "text": "16",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(25)",
+            "text": "17",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(26)",
+            "text": "18",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(27)",
+            "text": "19",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(28)",
+            "text": "20",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(29)",
+            "text": "21",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(30)",
+            "text": "22",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(31)",
+            "text": "23",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "#s03-d24 > span:nth-of-type(1)",
+            "text": "24",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(33)",
+            "text": "25",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(34)",
+            "text": "26",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(35)",
+            "text": "27",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(36)",
+            "text": "28",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(37)",
+            "text": "29",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(38)",
+            "text": "30",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.s03-grid > div:nth-of-type(39)",
+            "text": "31",
+            "fontPx": 25.65,
+            "time": 11.5,
+            "seconds": 1.5
+          },
+          {
+            "selector": "div.card.s03-train > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "Plaskartli",
+            "fontPx": 26.6,
+            "time": 13,
+            "seconds": 1.375
+          },
+          {
+            "selector": "div.card.s03-train > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "0 ta joy",
+            "fontPx": 26.6,
+            "time": 13,
+            "seconds": 1.375
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Qaysi birida joy bo'lsa, xabar beramiz\" (6 words) is on screen 1.34 s (±0.01 s), under its 1.72 s floor: hold it about 0.5 s + 0.3 s a word (2.30 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Qaysi birida joy bo'lsa, xabar beramiz",
+        "selector": "div.card.row > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 263.39,
+          "y": 1004.69,
+          "width": 436.66999999999996,
+          "height": 30.40000000000009
+        },
+        "time": 13,
+        "words": 6,
+        "seconds": 1.336,
+        "floorSeconds": 1.725,
+        "measured": [
+          {
+            "time": 12.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13,
+            "opacity": 0.65,
+            "heightPx": 30
+          },
+          {
+            "time": 13.125,
+            "opacity": 0.96,
+            "heightPx": 30
+          },
+          {
+            "time": 13.25,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 13.375,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 13.875,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 14,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 14.125,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 14.25,
+            "opacity": 0.95,
+            "heightPx": 30
+          },
+          {
+            "time": 14.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14.625,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"2026-12-24\" (3 words) is on screen 1.00 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "2026-12-24",
+        "selector": "div.card.s03-conf > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 177.02,
+          "y": 813.68,
+          "width": 164.47,
+          "height": 36.10000000000002
+        },
+        "time": 15.805,
+        "words": 3,
+        "seconds": 1,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 15.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.875,
+            "opacity": 0.91,
+            "heightPx": 36
+          },
+          {
+            "time": 16,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 16.125,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 16.25,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 16.375,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 16.5,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 16.625,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 16.75,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 16.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.125,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 6 text elements stay under it for 0.5 s or more, the smallest \"Afrosiyob\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Afrosiyob",
+        "selector": "div.card.s04-train > div:nth-of-type(2) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 190.53,
+          "y": 793.7,
+          "width": 104.23,
+          "height": 27.67
+        },
+        "time": 17,
+        "times": [
+          17,
+          17,
+          17,
+          17,
+          17,
+          17
+        ],
+        "fontPx": 22.13,
+        "floorPx": 28,
+        "seconds": 3.875,
+        "elements": [
+          {
+            "selector": "div.card.s04-train > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Afrosiyob",
+            "fontPx": 22.13,
+            "time": 17,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s04-sheet > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Hozircha sotuvda yo'q · 1 ta",
+            "fontPx": 23.05,
+            "time": 17,
+            "seconds": 3.875
+          },
+          {
+            "selector": "div.card.s04-train > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Toshkent",
+            "fontPx": 23.05,
+            "time": 17,
+            "seconds": 3.875
+          },
+          {
+            "selector": "div.card.s04-train > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Samarqand",
+            "fontPx": 23.05,
+            "time": 17,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s04-sheet > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Bu poyezdlarga chiptalar hali ochilmagan — shuning uchun eticket'da ko'rinmaydi. Tanlasangiz, sotuvga chiqishi bilan xabar beramiz.",
+            "fontPx": 24.9,
+            "time": 17,
+            "seconds": 3.875
+          },
+          {
+            "selector": "div.card.s04-train > div:nth-of-type(4)",
+            "text": "18-yanvar · sotuv hali ochilmagan",
+            "fontPx": 24.9,
+            "time": 17,
+            "seconds": 3.875
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"21:04\" renders at 24 px for 5.00 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "21:04",
+        "selector": "div.time",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 784.03,
+          "y": 924.44,
+          "width": 61.97,
+          "height": 29
+        },
+        "time": 21,
+        "times": [
+          21
+        ],
+        "fontPx": 24,
+        "floorPx": 28,
+        "seconds": 5,
+        "elements": [
+          {
+            "selector": "div.time",
+            "text": "21:04",
+            "fontPx": 24,
+            "time": 21,
+            "seconds": 5
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 12 text elements stay under it for 0.5 s or more, the smallest \"Kuzatuvda\" at 24 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Kuzatuvda",
+        "selector": "div.card.s06-hero > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s06.html",
+        "bbox": {
+          "x": 573.35,
+          "y": 560.8,
+          "width": 162.15,
+          "height": 28.5
+        },
+        "time": 26.125,
+        "times": [
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          26.125,
+          28.875,
+          28.875
+        ],
+        "fontPx": 23.75,
+        "floorPx": 28,
+        "seconds": 4.875,
+        "elements": [
+          {
+            "selector": "div.card.s06-hero > div:nth-of-type(1)",
+            "text": "Kuzatuvda",
+            "fontPx": 23.75,
+            "time": 26.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s06-sheet > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Xabarnomalar · faol",
+            "fontPx": 23.75,
+            "time": 26.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s06-cntA",
+            "text": "3/3",
+            "fontPx": 23.75,
+            "time": 26.125,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s06-cntB",
+            "text": "2/3",
+            "fontPx": 23.75,
+            "time": 28.875,
+            "seconds": 2.125
+          },
+          {
+            "selector": "div.card.s06-list > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "· 24 dek · 056Ж",
+            "fontPx": 24.7,
+            "time": 26.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.card.s06-list > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Avto-xarid",
+            "fontPx": 24.7,
+            "time": 26.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.card.s06-list > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "· 31 dek · istalgan poyezd",
+            "fontPx": 24.7,
+            "time": 26.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.card.s06-list > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Kuzatuvda",
+            "fontPx": 24.7,
+            "time": 26.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s06-row3 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "· 3 yan · 127Ф",
+            "fontPx": 24.7,
+            "time": 26.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s06-stA",
+            "text": "Kuzatuvda",
+            "fontPx": 24.7,
+            "time": 26.125,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s06-stB",
+            "text": "Pauzada",
+            "fontPx": 24.7,
+            "time": 28.875,
+            "seconds": 2.125
+          },
+          {
+            "selector": "div.card.s06-hero > div:nth-of-type(3)",
+            "text": "Joy chiqsa — darhol xabar yoki avto-xarid.",
+            "fontPx": 26.6,
+            "time": 26.125,
+            "seconds": 4.875
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 9 text elements stay under it for 0.5 s or more, the smallest \"Yo'lovchilar · eticket'dan\" at 24 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Yo'lovchilar · eticket'dan",
+        "selector": "#s07-sheet > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 144.2,
+          "y": 863.56,
+          "width": 399.03,
+          "height": 28.5
+        },
+        "time": 31.125,
+        "times": [
+          31.125,
+          31.125,
+          31.125,
+          31.125,
+          31.125,
+          31.125,
+          31.125,
+          31.125,
+          31.125
+        ],
+        "fontPx": 23.75,
+        "floorPx": 28,
+        "seconds": 4.875,
+        "elements": [
+          {
+            "selector": "#s07-sheet > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Yo'lovchilar · eticket'dan",
+            "fontPx": 23.75,
+            "time": 31.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s07-sheet > div:nth-of-type(1) > div:nth-of-type(3)",
+            "text": "Joylar",
+            "fontPx": 23.75,
+            "time": 31.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s07-sheet > div:nth-of-type(1) > div:nth-of-type(6)",
+            "text": "Bir kupeda joy chiqmaguncha kutiladi, bokovoy joylar olinmaydi.",
+            "fontPx": 23.75,
+            "time": 31.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.card.s07-list > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Pasport · 34 yosh",
+            "fontPx": 24.7,
+            "time": 31.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.card.s07-list > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Pasport · 31 yosh",
+            "fontPx": 24.7,
+            "time": 31.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s07-optA > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Bir kupeda, masalan 1-3 yoki 5-7",
+            "fontPx": 24.7,
+            "time": 31.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#s07-sheet > div:nth-of-type(1) > div:nth-of-type(5) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Bitta vagonda, qayerda bo'lsa ham",
+            "fontPx": 24.7,
+            "time": 31.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.card.s07-list > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "AK",
+            "fontPx": 26.6,
+            "time": 31.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "div.card.s07-list > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "MK",
+            "fontPx": 26.6,
+            "time": 31.125,
+            "seconds": 4.875
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 7 text elements stay under it for 0.5 s or more, the smallest \"Vagon\" at 24 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Vagon",
+        "selector": "#s08-pass > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s08.html",
+        "bbox": {
+          "x": 278.15,
+          "y": 601.74,
+          "width": 93.63,
+          "height": 28.5
+        },
+        "time": 39.875,
+        "times": [
+          36.125,
+          36.125,
+          36.125,
+          36.125,
+          39.875,
+          39.875,
+          39.875
+        ],
+        "fontPx": 23.75,
+        "floorPx": 28,
+        "seconds": 2.625,
+        "elements": [
+          {
+            "selector": "#s08-pass > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Vagon",
+            "fontPx": 23.75,
+            "time": 39.875,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s08-pass > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Joy",
+            "fontPx": 23.75,
+            "time": 39.875,
+            "seconds": 2.625
+          },
+          {
+            "selector": "div.s08-timer > div:nth-of-type(1)",
+            "text": "Joy band — bank sahifasida to'lang",
+            "fontPx": 23.8,
+            "time": 36.125,
+            "seconds": 3.5
+          },
+          {
+            "selector": "div.card.s08-det > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Joylar: 33, 35",
+            "fontPx": 23.8,
+            "time": 36.125,
+            "seconds": 3.5
+          },
+          {
+            "selector": "div.card.s08-det > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Yo'lovchilar · 2 ta",
+            "fontPx": 23.8,
+            "time": 36.125,
+            "seconds": 3.5
+          },
+          {
+            "selector": "div.card.s08-det > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Narx",
+            "fontPx": 23.8,
+            "time": 36.125,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#s08-pass > div:nth-of-type(2)",
+            "text": "24-dekabr, payshanba",
+            "fontPx": 24.7,
+            "time": 39.875,
+            "seconds": 2.625
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 14 text elements stay under it for 0.5 s or more, the smallest \"PDF\" at 23 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "PDF",
+        "selector": "#s09-pdf1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s09.html",
+        "bbox": {
+          "x": 736.85,
+          "y": 959.98,
+          "width": 44.59,
+          "height": 28.5
+        },
+        "time": 43,
+        "times": [
+          42.75,
+          42.75,
+          42.75,
+          42.875,
+          42.875,
+          42.875,
+          42.875,
+          43,
+          43,
+          43,
+          43,
+          43,
+          43.125,
+          43.125
+        ],
+        "fontPx": 22.8,
+        "floorPx": 28,
+        "seconds": 2,
+        "elements": [
+          {
+            "selector": "#s09-pdf1",
+            "text": "PDF",
+            "fontPx": 22.8,
+            "time": 43,
+            "seconds": 2
+          },
+          {
+            "selector": "#s09-p1 > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Тошкент",
+            "fontPx": 23.75,
+            "time": 42.875,
+            "seconds": 4
+          },
+          {
+            "selector": "#s09-p1 > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Sana",
+            "fontPx": 23.75,
+            "time": 42.875,
+            "seconds": 4
+          },
+          {
+            "selector": "#s09-p1 > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Vagon",
+            "fontPx": 23.75,
+            "time": 42.875,
+            "seconds": 4
+          },
+          {
+            "selector": "#s09-p1 > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Самарканд",
+            "fontPx": 23.75,
+            "time": 43,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s09-p1 > div:nth-of-type(4) > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "Joy",
+            "fontPx": 23.75,
+            "time": 43,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s09-p2 > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Самарканд",
+            "fontPx": 23.75,
+            "time": 43,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s09-p2 > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Тошкент",
+            "fontPx": 23.75,
+            "time": 43.125,
+            "seconds": 3.75
+          },
+          {
+            "selector": "div.on",
+            "text": "Kelgusi 2",
+            "fontPx": 26.6,
+            "time": 42.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s09-tabs > div:nth-of-type(2)",
+            "text": "O'tgan",
+            "fontPx": 26.6,
+            "time": 42.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.s09-tabs > div:nth-of-type(3)",
+            "text": "Qaytarilgan",
+            "fontPx": 26.6,
+            "time": 42.75,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#s09-p1 > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "24-dekabr, payshanba",
+            "fontPx": 26.6,
+            "time": 42.875,
+            "seconds": 4
+          },
+          {
+            "selector": "#s09-p1 > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "355 980 so'm",
+            "fontPx": 26.6,
+            "time": 43,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s09-p2 > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "270 000 so'm",
+            "fontPx": 26.6,
+            "time": 43.125,
+            "seconds": 3.75
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"PDF\" (1 word) is on screen 0.30 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "PDF",
+        "selector": "#s09-pdf1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s09.html",
+        "bbox": {
+          "x": 704.54,
+          "y": 959.17,
+          "width": 46.92999999999995,
+          "height": 30
+        },
+        "time": 44.867,
+        "words": 1,
+        "seconds": 0.305,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 44.5,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 44.625,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 44.75,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 44.875,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 45,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 45.125,
+            "opacity": 1,
+            "heightPx": 32
+          },
+          {
+            "time": 45.25,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 45.375,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 45.5,
+            "opacity": 1,
+            "heightPx": 29
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"PDF\" at 24 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "PDF",
+        "selector": "div.doc",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 120.47,
+          "y": 1117.13,
+          "width": 47.05,
+          "height": 29
+        },
+        "time": 47.375,
+        "times": [
+          47.375,
+          47.375
+        ],
+        "fontPx": 24,
+        "floorPx": 28,
+        "seconds": 2.875,
+        "elements": [
+          {
+            "selector": "div.doc",
+            "text": "PDF",
+            "fontPx": 24,
+            "time": 47.375,
+            "seconds": 2.875
+          },
+          {
+            "selector": "div.sz",
+            "text": "312 KB",
+            "fontPx": 26,
+            "time": 47.375,
+            "seconds": 2.875
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 468
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

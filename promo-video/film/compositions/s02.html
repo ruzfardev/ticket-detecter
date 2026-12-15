@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s02-wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: var(--primary); }
+    #s02-mark { position: absolute; left: 346px; top: 400px; width: 260px; height: 260px; }
+    #s02-word {
+      position: absolute; left: 0; right: 128px; top: 720px; text-align: center;
+      font-weight: 900; font-size: 132px; letter-spacing: -0.035em; color: var(--on-primary); line-height: 1;
+    }
+    #s02-line {
+      position: absolute; left: 70px; right: 198px; top: 900px; text-align: center;
+      font-size: 54px; font-weight: 700; color: var(--on-primary); line-height: 1.2;
+    }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1080" data-height="1920">
+    <div id="s02-clip" class="clip" data-start="0" data-duration="4.8" data-track-index="1">
+    <div id="s02-wrap">
+      <svg id="s02-mark" viewBox="0 0 64 64" fill="none" aria-label="Chiptachi">
+        <path fill="#1c1f33" fill-rule="evenodd" clip-rule="evenodd" d="M12 16H37.5A4.5 4.5 0 0 0 46.5 16H52A6 6 0 0 1 58 22V42A6 6 0 0 1 52 48H46.5A4.5 4.5 0 0 0 37.5 48H12A6 6 0 0 1 6 42V22A6 6 0 0 1 12 16ZM30 32A8 8 0 1 0 14 32A8 8 0 1 0 30 32ZM41 22.5H43V27H41ZM41 29.75H43V34.25H41ZM41 37H43V41.5H41Z"/>
+        <circle id="s02-dot" cx="22" cy="32" r="4.25" fill="#ffffff"/>
+      </svg>
+      <div id="s02-word">Chiptachi</div>
+      <div id="s02-line">Bo'sh joyni siz uchun<br />kuzatadi</div>
+    </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // the mark is stamped down, its dot lights a beat later
+    tl.fromTo("#s02-mark", { scale: 1.8, opacity: 0, rotation: -8 },
+      { scale: 1, opacity: 1, rotation: 0, duration: 0.42, ease: "power4.in" }, 0.55);
+    tl.fromTo("#s02-dot", { scale: 0, transformOrigin: "50% 50%" },
+      { scale: 1, duration: 0.3, ease: "back.out(3)" }, 1.0);
+    // wordmark wipes in left to right
+    tl.fromTo("#s02-word", { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 1.15);
+    tl.fromTo("#s02-line", { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 1.75);
+    // hand-off: the turquoise sheet lifts away
+    tl.to("#s02-wrap", { y: -1920, duration: 0.5, ease: "power3.in" }, 4.3);
+    window.__timelines["s02"] = tl;
+  </script>
+</template>

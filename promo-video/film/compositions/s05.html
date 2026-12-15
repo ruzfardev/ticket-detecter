@@ -1,0 +1,41 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s05-msg { position: absolute; left: 80px; width: 800px; top: 500px; }
+    #s05-badge {
+      position: absolute; left: 80px; width: 800px; top: 1120px; text-align: center;
+    }
+    #s05-badge span {
+      display: inline-flex; align-items: center; gap: 14px; padding: 22px 38px; border-radius: 26px;
+      background: var(--primary); color: var(--on-primary); font-weight: 800; font-size: 42px;
+    }
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1080" data-height="1920">
+    <div id="s05-c" class="clip" data-start="0" data-duration="5.2" data-track-index="1">
+      <h1 class="hl" id="s05-hl" >Joy chiqishi bilan<br /><em>darhol xabar</em></h1>
+      <div class="tgmsg" id="s05-msg">
+        <div class="from">Chiptachi</div>
+        <div>🎉 <b>Bo'sh joy topildi — 4 ta</b></div>
+        <div>📍 <b>Toshkent → Samarqand</b></div>
+        <div>📅 2026-12-24</div>
+        <div>🚂 <b>056Ж</b> · Yo'lovchi</div>
+        <div>🕐 19:45 → 23:58</div>
+        <div class="rule">━━━━━━━━━━━━━━━</div>
+        <div>🚃 <b>Vagon 13</b> — 4 ta</div>
+        <div>&nbsp;&nbsp;&nbsp;⬇️ pastki (2): 33, 35</div>
+        <div>&nbsp;&nbsp;&nbsp;⬆️ tepa (2): 34, 36</div>
+        <div class="time">21:04</div>
+      </div>
+      <div id="s05-badge"><span id="s05-b">⚡ Premium: har 10 soniyada</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05-hl", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    // the message drops in like a push, then the phone buzzes it twice
+    tl.fromTo("#s05-msg", { y: -700, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out" }, 0.03);
+    tl.fromTo("#s05-msg", { x: 0 }, { keyframes: { x: [0, -10, 10, -7, 7, 0] }, duration: 0.36, ease: "none" }, 0.47);
+    tl.fromTo("#s05-b", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.38, ease: "back.out(2)" }, 2.65);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>

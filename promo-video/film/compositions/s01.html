@@ -1,0 +1,72 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s01-hl { font-size: 74px; }
+    #s01-count { top: 462px; left: 80px; right: 200px; font-size: 36px; }
+    #s01-count b { color: var(--ink); font-weight: 700; }
+    #s01-sheet { top: 540px; height: 700px; }
+    #s01-spin {
+      position: absolute; left: 50%; top: 10px; width: 26px; height: 26px; margin-left: -13px;
+      border-radius: 50%; border: 3px solid var(--card-strong); border-top-color: var(--primary);
+    }
+    .s01-train { margin-top: 10px; padding: 12px 14px; }
+    .s01-top { display: flex; align-items: center; gap: 8px; }
+    .s01-brand { background: var(--card-strong); color: var(--ink); }
+    .s01-num { font-size: 19px; }
+    .s01-times { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; }
+    .s01-times .tm { font-size: 22px; color: var(--primary-ink); line-height: 1; }
+    .s01-times .st { font-size: 12.5px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .s01-car { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; }
+    .s01-none { color: var(--red); font-weight: 600; }
+    #s01-cover { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: var(--primary); }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1080" data-height="1920">
+    <h1 id="s01-hl" class="hl clip" data-start="0" data-duration="5" data-track-index="1">Chipta<br /><em>topolmayapsizmi?</em></h1>
+    <p id="s01-count" class="sub clip" data-start="0" data-duration="5" data-track-index="2">Sahifani <b id="s01-n">12</b>-marta yangiladingiz…</p>
+
+    <div id="s01-sheet" class="sheet clip" data-start="0" data-duration="5" data-track-index="3">
+      <div class="ui" id="s01-ui">
+        <div id="s01-spin"></div>
+        <div id="s01-list">
+          <div class="cap">3/6 · Poyezd</div>
+          <div class="bar" style="margin: 8px 0 14px"><i style="width: 50%"></i></div>
+          <div class="t">Poyezd tanlang</div>
+          <div class="muted" style="font-size: 14px">Toshkent → Samarqand · 30-dekabr</div>
+
+          <div class="card s01-train">
+            <div class="s01-top"><span class="pill s01-brand">Afrosiyob</span><span class="s01-num">766Ф</span></div>
+            <div class="s01-times"><div><div class="st">Toshkent</div><div class="tm">07:30</div></div><div style="text-align:right"><div class="st">Samarqand</div><div class="tm">09:43</div></div></div>
+            <div class="s01-car"><span>O'rindiqli</span><span class="s01-none">Joy qolmagan</span></div>
+          </div>
+          <div class="card s01-train">
+            <div class="s01-top"><span class="pill s01-brand">Sharq</span><span class="s01-num">710Ф</span></div>
+            <div class="s01-times"><div><div class="st">Toshkent</div><div class="tm">08:05</div></div><div style="text-align:right"><div class="st">Samarqand</div><div class="tm">11:20</div></div></div>
+            <div class="s01-car"><span>O'rindiqli</span><span class="s01-none">Joy qolmagan</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s01-coverclip" class="clip" data-start="4.5" data-duration="0.5" data-track-index="4"><div id="s01-cover"></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#s01-list",{y:0}); gsap.set("#s01-spin",{rotation:0,opacity:0});
+    // two pull-to-refresh pulls: list drops, spinner turns, list snaps back
+    [1.1, 2.6].forEach((t) => {
+      tl.fromTo("#s01-list", { y: 0 }, { y: 44, duration: 0.25, ease: "power2.out" }, t);
+      tl.fromTo("#s01-spin", { rotation: 0, opacity: 0 }, { rotation: 540, opacity: 1, duration: 0.55, ease: "none" }, t);
+      tl.to("#s01-list", { y: 0, duration: 0.3, ease: "power2.inOut" }, t + 0.4);
+      tl.to("#s01-spin", { opacity: 0, duration: 0.12 }, t + 0.55);
+    });
+    // the counter climbs with each pull
+    const n = { v: 12 };
+    const paint = () => { document.getElementById("s01-n").textContent = Math.round(n.v); };
+    tl.fromTo(n, { v: 12 }, { v: 27, duration: 0.5, ease: "power1.out", onUpdate: paint }, 1.35);
+    tl.to(n, { v: 48, duration: 0.6, ease: "power1.out", onUpdate: paint }, 2.85);
+    tl.fromTo("#s01-n", { scale: 1 }, { scale: 1.25, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.out" }, 2.9);
+    // hand-off: turquoise rises over everything
+    tl.fromTo("#s01-cover", { y: 1920 }, { y: 0, duration: 0.42, ease: "power3.in" }, 4.5);
+    window.__timelines["s01"] = tl;
+  </script>
+</template>

@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s10-msg { position: absolute; left: 80px; width: 800px; top: 500px; }
+    #s10-pdf {
+      position: absolute; left: 80px; width: 640px; top: 1060px;
+      background: #fff; border-radius: 26px; padding: 22px 26px; display: flex; gap: 22px; align-items: center;
+      box-shadow: 0 20px 50px rgba(33, 37, 41, 0.14);
+    }
+    #s10-pdf .doc { width: 76px; height: 76px; border-radius: 50%; background: var(--tg); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 24px; }
+    #s10-pdf .nm { font-size: 32px; font-weight: 600; }
+    #s10-pdf .sz { font-size: 26px; color: #9aa3b5; }
+  </style>
+  <div id="root" data-composition-id="s10" data-width="1080" data-height="1920">
+    <div id="s10-c" class="clip" data-start="0" data-duration="3.4" data-track-index="1">
+      <h1 class="hl" id="s10-hl">Safarni<br /><em>eslatib turadi</em></h1>
+      <div class="tgmsg" id="s10-msg">
+        <div class="from">Chiptachi</div>
+        <div>🚂 <b>Ertaga safar</b></div>
+        <div style="height: 14px"></div>
+        <div>📍 Toshkent → Samarqand</div>
+        <div>📅 24-dekabr, 19:45</div>
+        <div>🚆 Poyezd 056Ж · vagon 13 · joy 33, 35</div>
+        <div style="height: 14px"></div>
+        <div><i>Chipta PDF quyida.</i></div>
+        <div class="tgbtn">🎫 Chiptalarim</div>
+      </div>
+      <div id="s10-pdf"><div class="doc">PDF</div><div><div class="nm">chipta_056Ж.pdf</div><div class="sz">312 KB</div></div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s10-hl", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s10-msg", { y: 260, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, 0.05);
+    tl.fromTo("#s10-pdf", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: "back.out(1.6)" }, 0.45);
+    window.__timelines["s10"] = tl;
+  </script>
+</template>
