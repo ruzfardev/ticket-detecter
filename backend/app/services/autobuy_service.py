@@ -32,7 +32,7 @@ import asyncpg
 
 from app.core.errors import AppError, Forbidden, InvalidPayload, NotFound
 from app.core.logging import logger
-from app.railway import user_auth
+from app.railway import seat_layout, user_auth
 from app.railway._auth_common import decrypt
 from app.railway.user_client import (
     DISCOUNT_CHILD_UNDER_5,
@@ -252,6 +252,11 @@ class StartArgs:
     # when a caller has no train at hand (the manual path).
     arrival: str = ""    # 'DD.MM.YYYY HH:MM'
     brand: str = ""
+    # The subscription's seat filter for this car type. v3 reserves a range,
+    # so eticket may seat the group elsewhere in it; a seat outside these
+    # cancels the order (see seats_outside_choice). Manual buys leave them.
+    berth: str = "any"
+    seat_pref: dict | None = None
 
 
 async def try_start_autobuy(
@@ -363,6 +368,15 @@ async def _train_arrival(pool: asyncpg.Pool, args: StartArgs) -> tuple[str, str]
         if t.number == args.train_number:
             return t.arrival, args.brand or t.brand
     return "", args.brand
+
+
+def seats_outside_choice(car_type: str, given: list[int], berth: str,
+                         pref: dict | None) -> list[int]:
+    """Seats eticket handed out that the subscription does not accept."""
+    from app.railway.models import normalize_car_type
+    ctype = normalize_car_type(car_type)
+    return [int(s) for s in given
+            if not seat_layout.seat_matches(ctype, s, berth, pref)]
 
 
 async def _record_given_seats(
@@ -522,6 +536,7 @@ async def _execute_pipeline(
     # invented one always comes back empty (confirmed against a browser capture
     # of a real purchase: create -> get -> payment-type/list{paymentId}).
     payment_id: str | None = None
+    given_seats: list[int] = []
     groups: list = []
     started = asyncio.get_event_loop().time()
     DEADLINE = 30.0
@@ -538,10 +553,25 @@ async def _execute_pipeline(
                                 order_state=state.order_state)
                     await _record_given_seats(pool, autobuy_id, seat_numbers,
                                               state.seat_numbers)
+                    given_seats = list(state.seat_numbers or [])
             except Exception as exc:
                 logger.warning("autobuy_get_order_poll_error",
                                id=autobuy_id, attempt=attempt,
                                error=str(exc)[:200])
+            # Outside the try: this must stop the purchase, not be logged
+            # as a poll blip. The caller's _mark_failed cancels the hold and
+            # the watcher keeps looking.
+            wrong = seats_outside_choice(args.car_type, given_seats, args.berth,
+                                         args.seat_pref)
+            if wrong:
+                logger.warning("autobuy_seats_outside_choice", id=autobuy_id,
+                               given=given_seats, wrong=wrong)
+                raise AutobuyConflict(
+                    "eticket tanlanmagan joy berdi ("
+                    + ", ".join(str(s) for s in wrong)
+                    + "), buyurtma bekor qilindi, kuzatuv davom etadi",
+                    {"code": "seat_outside_choice", "seats": wrong},
+                )
         if payment_id:
             # Transient failures (429, 5xx, blips) must not kill the pipeline —
             # keep polling to the deadline.

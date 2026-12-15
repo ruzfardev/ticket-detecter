@@ -22,6 +22,9 @@ class CreateSub(BaseModel):
     train_numbers: list[str] = Field(default_factory=list)
     car_types: list[str] = Field(default_factory=list)
     berth: str = Field(default="any", pattern="^(lower|upper|any)$")
+    # Seats picked on the купе/плацкарт map, per car type — see
+    # app.railway.seat_layout. Omitted or null = any seat.
+    seat_prefs: dict | None = None
 
 
 class PatchSub(BaseModel):
@@ -64,6 +67,7 @@ async def create_sub(
     subscription_service.validate_payload(
         body.dep_code, body.arr_code, body.car_types, body.berth,
     )
+    seat_prefs = subscription_service.validate_seat_prefs(body.seat_prefs, body.car_types)
     sub = await subscription_service.create(
         pool=pool,
         user_id=user.id,
@@ -73,6 +77,7 @@ async def create_sub(
         train_numbers=body.train_numbers,
         car_types=body.car_types,
         berth=body.berth,
+        seat_prefs=seat_prefs,
     )
     slot = await user_service.get_slot_stats(pool, user.id)
     return {

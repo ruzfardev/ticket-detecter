@@ -14,6 +14,8 @@ import hashlib
 import json
 from dataclasses import dataclass
 
+from app.core.logging import logger
+from app.railway import seat_layout
 from app.railway.models import BERTH_TYPES, CarDetail
 
 
@@ -22,6 +24,8 @@ class SubFilter:
     train_numbers: list[str]       # empty = any
     car_types: list[str]           # empty = any
     berth: str                     # 'lower' | 'upper' | 'any'
+    # Seats picked on the map, per car type (app.railway.seat_layout).
+    seat_prefs: dict | None = None
 
 
 def match(filt: SubFilter, train_number: str, cars: list[CarDetail]) -> dict | None:
@@ -39,19 +43,20 @@ def match(filt: SubFilter, train_number: str, cars: list[CarDetail]) -> dict | N
             continue
 
         if car.type in BERTH_TYPES:
-            lower = sorted(p for p in car.places if p % 2 == 1)
-            upper = sorted(p for p in car.places if p % 2 == 0)
-
-            if filt.berth == "lower":
-                if not lower:
-                    continue
-                snapshot[car.number] = {"lower": lower, "upper": []}
-            elif filt.berth == "upper":
-                if not upper:
-                    continue
-                snapshot[car.number] = {"lower": [], "upper": upper}
-            else:  # any
-                snapshot[car.number] = {"lower": lower, "upper": upper}
+            # Only the seats the user would take: an alert, its dedup hash and
+            # auto-buy all see the same narrowed list.
+            pref = seat_layout.pref_for(filt.seat_prefs, car.type)
+            if pref:
+                odd = seat_layout.unknown_seats(car.type, car.places)
+                if odd:
+                    logger.info("seat_map_unknown_seats", car=car.number,
+                                car_type=car.type, seats=odd)
+            places = seat_layout.allowed_seats(car.type, car.places, filt.berth, pref)
+            if not places:
+                continue
+            lower = [p for p in places if seat_layout.is_lower(p)]
+            upper = [p for p in places if not seat_layout.is_lower(p)]
+            snapshot[car.number] = {"lower": lower, "upper": upper}
         else:
             # Other car types — berth has no meaning
             snapshot[car.number] = {"places": sorted(car.places)}

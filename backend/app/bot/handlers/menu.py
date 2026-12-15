@@ -15,7 +15,9 @@ from app.bot.handlers._helpers import ensure_user
 from app.bot.i18n import t
 from app.bot.keyboards import channel_link, main_menu
 from app.db import get_pool
+from app.railway import seat_layout
 from app.services import user_service
+from app.services.subscription_service import load_seat_prefs
 
 router = Router()
 
@@ -44,7 +46,7 @@ async def on_notifs(message: Message) -> None:
     rows = await pool.fetch(
         """
         SELECT s.id, s.dep_code, s.arr_code, s.travel_date, s.train_numbers,
-               s.car_types, s.berth,
+               s.car_types, s.berth, s.seat_prefs,
                sd.name_uz AS dep_name, sa.name_uz AS arr_name
         FROM subscriptions s
         JOIN stations sd ON sd.code = s.dep_code
@@ -62,6 +64,11 @@ async def on_notifs(message: Message) -> None:
     lines = [t("my.title", user.lang, used=slot.used, max=slot.max)]
     for i, r in enumerate(rows, 1):
         berth_label = {"lower": "⬇️ pastki", "upper": "⬆️ tepa", "any": "🟦 har qanday"}.get(r["berth"], r["berth"])
+        picked = seat_layout.describe(load_seat_prefs(r["seat_prefs"]))
+        if picked:
+            # The map choice is the finer filter; "har qanday" next to it reads
+            # as a contradiction.
+            berth_label = picked if r["berth"] == "any" else f"{berth_label} · {picked}"
         car_types = ", ".join(r["car_types"]) or "barchasi"
         lines.append(t(
             "my.row", user.lang,

@@ -23,8 +23,9 @@ from app.core.config import settings
 from app.core.errors import RailwayUnavailable, RateLimited
 from app.core.logging import logger
 from app.db import get_pool
-from app.railway import get_client
+from app.railway import get_client, seat_layout
 from app.services import seat_stats
+from app.services.subscription_service import load_seat_prefs
 from app.worker import matcher
 from app.worker.formatter import format_alert
 from app.worker.notifier_tg import send_alert
@@ -129,7 +130,7 @@ async def _process_group(pool: asyncpg.Pool, g: asyncpg.Record) -> None:
         SELECT s.id, s.user_id, s.train_numbers, s.car_types, s.berth, s.muted_until,
                s.autobuy_enabled, s.autobuy_friend_id, s.autobuy_friend_ids,
                s.autobuy_payment_method, s.autobuy_seat_strategy,
-               s.autobuy_seat_adjacency,
+               s.autobuy_seat_adjacency, s.seat_prefs,
                u.tg_user_id, u.lang
         FROM subscriptions s
         JOIN users u ON u.id = s.user_id
@@ -185,6 +186,7 @@ async def _process_group(pool: asyncpg.Pool, g: asyncpg.Record) -> None:
                 train_numbers=list(sub["train_numbers"] or []),
                 car_types=list(sub["car_types"] or []),
                 berth=sub["berth"],
+                seat_prefs=load_seat_prefs(sub["seat_prefs"]),
             )
             snapshot = matcher.match(filt, train.number, cars)
             if not snapshot:
@@ -349,7 +351,10 @@ async def _maybe_autobuy(
         free.extend(payload.get("places") or [])
         if not free:
             continue
-        got = seat_pick.pick_seats(car.type, free, n, adjacency)
+        # Free seats the subscription filtered out. v3 reserves a range, so a
+        # pick whose range holds one of these could be handed it instead.
+        forbidden = set(car.places) - set(free)
+        got = seat_pick.pick_seats(car.type, free, n, adjacency, forbidden)
         if got:
             chosen, together = got
             key = (not together, chosen[0])
@@ -358,7 +363,7 @@ async def _maybe_autobuy(
             continue
         if strategy != "partial":
             continue
-        got = seat_pick.pick_partial(car.type, free, n, adjacency)
+        got = seat_pick.pick_partial(car.type, free, n, adjacency, forbidden)
         if got:
             chosen, together = got
             key = (-len(chosen), not together, chosen[0])
@@ -400,6 +405,8 @@ async def _maybe_autobuy(
                 notification_id=notification_id,
                 arrival=train.arrival or "",
                 brand=train.brand or "",
+                berth=sub["berth"] or "any",
+                seat_pref=seat_layout.pref_for(load_seat_prefs(sub["seat_prefs"]), car.type),
             ),
         )
     except Exception as exc:

@@ -505,14 +505,16 @@ def v3_seat_requirements(car_type: str, seats: list[int]) -> dict[str, Any]:
     """v3 reserves a range, not seat numbers: eticket picks len(tickets) seats
     inside `seatsRange`. Asking for 1 and 3 is asking for 1-3, which also
     holds 2, so in berth cars the berth level is pinned when every chosen
-    seat shares one (odd = lower, even = upper) — then 1-3 can only be 1+3."""
+    seat shares one (app.railway.seat_layout.is_lower) — then 1-3 can only
+    be 1+3. app.worker.seats.range_is_safe mirrors this rule."""
     from app.railway.models import BERTH_TYPES, normalize_car_type
+    from app.railway.seat_layout import is_lower
     seats = sorted(int(x) for x in seats)
     req: dict[str, Any] = {"seatsRange": f"{seats[0]}-{seats[-1]}"}
     if normalize_car_type(car_type) in BERTH_TYPES:
-        if all(x % 2 == 1 for x in seats):
+        if all(is_lower(x) for x in seats):
             req["seatsBottom"] = len(seats)
-        elif all(x % 2 == 0 for x in seats):
+        elif not any(is_lower(x) for x in seats):
             req["seatsTop"] = len(seats)
     return req
 

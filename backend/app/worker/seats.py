@@ -17,11 +17,20 @@ Seat numbering comes from railway.uz's car layouts: compartment k holds seats
 4k-3..4k in плацкарт and купе, 2k-1..2k in SV and lux cars; odd numbers are the
 lower berths. Seated cars have no published layout, so there "together" is
 the closest thing we can tell from numbers alone: consecutive seats.
+
+eticket's v3 reserve takes a seat RANGE, not seat numbers: asking for 1 and 5
+is asking for "any two of 1-5" (pinned to lower or upper berths when every
+chosen seat is one kind). So a pick is only safe when no free seat the user
+does not want — `forbidden` — lies inside that range: eticket could hand it
+out instead. `forbidden` is the car's free seats the subscription filtered
+out (not on the user's map choice, or the wrong berth).
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
+
+from app.railway.seat_layout import is_lower
 
 # car type -> (seats per compartment, last compartment seat). Seats above the
 # last one are side berths (плацкарт) or service seats and never "together".
@@ -43,19 +52,56 @@ def _lower_first(car_type: str, seats: Iterable[int]) -> list[int]:
     """Lower berths before upper ones, then by number. A group asking for two
     seats in a compartment gets 1-3 (both lower) before 1-2."""
     if car_type in _BERTH_TYPES:
-        return sorted(seats, key=lambda s: (s % 2 == 0, s))
+        return sorted(seats, key=lambda s: (not is_lower(s), s))
     return sorted(seats)
 
 
-def pick_together(car_type: str, free: Iterable[int], n: int) -> list[int] | None:
+def range_is_safe(car_type: str, chosen: Iterable[int], forbidden: Iterable[int]) -> bool:
+    """Whether reserving `chosen` as a v3 range can only hand out wanted seats.
+
+    Mirrors user_client.v3_seat_requirements: the range is min..max, pinned
+    to one berth level when every chosen seat shares it."""
+    chosen = sorted(int(s) for s in chosen)
+    if not chosen:
+        return False
+    lo, hi = chosen[0], chosen[-1]
+    pin: bool | None = None          # True = lower only, False = upper only
+    if car_type in _BERTH_TYPES:
+        levels = {is_lower(s) for s in chosen}
+        if len(levels) == 1:
+            pin = levels.pop()
+    for f in forbidden:
+        f = int(f)
+        if lo <= f <= hi and (pin is None or is_lower(f) == pin):
+            return False
+    return True
+
+
+def _candidates(car_type: str, taken: list[int], n: int) -> list[list[int]]:
+    """Ways to take `n` of a compartment group: lower berths first, then the
+    same group pinned to one berth level (a narrower v3 range)."""
+    out = [sorted(_lower_first(car_type, taken)[:n])]
+    if car_type in _BERTH_TYPES:
+        lows = sorted(s for s in taken if is_lower(s))
+        highs = sorted(s for s in taken if not is_lower(s))
+        for lst in (lows, highs):
+            if len(lst) >= n and lst[:n] not in out:
+                out.append(lst[:n])
+    return out
+
+
+def pick_together(car_type: str, free: Iterable[int], n: int,
+                  forbidden: Iterable[int] = ()) -> list[int] | None:
     """`n` seats that sit together, or None if the car has no such group."""
     seats = sorted(set(int(s) for s in free))
+    forbidden = set(int(s) for s in forbidden) - set(seats)
     if n <= 0 or len(seats) < n:
         return None
 
     layout = COMPARTMENTS.get(car_type)
     if layout is None:
-        # No layout: the first run of `n` consecutive numbers.
+        # No layout: the first run of `n` consecutive numbers. A run has no
+        # gaps, so nothing forbidden can sit inside its range.
         for i in range(len(seats) - n + 1):
             if seats[i + n - 1] - seats[i] == n - 1:
                 return seats[i:i + n]
@@ -84,39 +130,70 @@ def pick_together(car_type: str, free: Iterable[int], n: int) -> list[int] | Non
             k += 1
         if len(taken) < n:
             continue
-        chosen = sorted(_lower_first(car_type, taken)[:n])
-        lowers = sum(1 for s in chosen if s % 2 == 1) if car_type in _BERTH_TYPES else 0
-        score = (k - start + 1, -lowers, start)
-        if best is None or score < best[0]:
-            best = (score, chosen)
+        for chosen in _candidates(car_type, taken, n):
+            if not range_is_safe(car_type, chosen, forbidden):
+                continue
+            lowers = sum(1 for s in chosen if is_lower(s)) if car_type in _BERTH_TYPES else 0
+            score = (k - start + 1, -lowers, start)
+            if best is None or score < best[0]:
+                best = (score, chosen)
+            break
+    return best[1] if best else None
+
+
+def _safe_scattered(car_type: str, seats: list[int], n: int,
+                    forbidden: set[int]) -> list[int] | None:
+    """`n` seats anywhere in the car whose v3 range holds nothing forbidden:
+    the tightest window over all free seats, or over one berth level."""
+    lists = [seats]
+    if car_type in _BERTH_TYPES:
+        lists += [[s for s in seats if is_lower(s)], [s for s in seats if not is_lower(s)]]
+    best: tuple[tuple[int, int], list[int]] | None = None
+    for lst in lists:
+        for i in range(len(lst) - n + 1):
+            w = lst[i:i + n]
+            if not range_is_safe(car_type, w, forbidden):
+                continue
+            score = (w[-1] - w[0], w[0])
+            if best is None or score < best[0]:
+                best = (score, w)
     return best[1] if best else None
 
 
 def pick_seats(
     car_type: str, free: Iterable[int], n: int, adjacency: str,
+    forbidden: Iterable[int] = (),
 ) -> tuple[list[int], bool] | None:
     """`n` seats for the group and whether they sit together, or None.
 
     With 'together' only a group that sits together is returned; with 'any' a
-    together group wins when there is one, and the lowest numbers otherwise.
+    together group wins when there is one, and the lowest numbers otherwise —
+    or, when some free seats are unwanted, the tightest range that holds none
+    of them.
     """
     seats = sorted(set(int(s) for s in free))
-    together = pick_together(car_type, seats, n)
+    forbidden = set(int(s) for s in forbidden) - set(seats)
+    together = pick_together(car_type, seats, n, forbidden)
     if together:
         return together, True
     if adjacency == ADJACENCY_TOGETHER or len(seats) < n or n <= 0:
         return None
-    return seats[:n], False
+    if not forbidden:
+        return seats[:n], False
+    got = _safe_scattered(car_type, seats, n, forbidden)
+    return (got, False) if got else None
 
 
 def pick_partial(
     car_type: str, free: Iterable[int], n: int, adjacency: str,
+    forbidden: Iterable[int] = (),
 ) -> tuple[list[int], bool] | None:
     """The largest group short of `n` the car can seat under the same rule —
     for the 'partial' strategy, when nobody's car fits the whole group."""
     seats = sorted(set(int(s) for s in free))
+    forbidden = list(forbidden)
     for m in range(min(n - 1, len(seats)), 0, -1):
-        got = pick_seats(car_type, seats, m, adjacency)
+        got = pick_seats(car_type, seats, m, adjacency, forbidden)
         if got:
             return got
     return None

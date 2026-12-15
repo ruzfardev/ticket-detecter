@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass
 from datetime import date, datetime
 
@@ -10,6 +11,7 @@ import asyncpg
 from app.core.errors import Forbidden, InvalidPayload, NotFound, SlotLimitReached
 from app.core.logging import logger
 from app.railway import user_auth
+from app.railway import seat_layout
 from app.railway.models import BERTH_TYPES, VALID_CAR_TYPES
 from app.services import user_service
 
@@ -50,6 +52,8 @@ class SubscriptionRow:
     # Children under 5 riding on a lap — no seat, not counted in friend_ids.
     autobuy_lap_child_ids: list[int] | None = None
     autobuy_lap_child_names: list[str] | None = None
+    # Seats picked on the купе/плацкарт map — see app.railway.seat_layout.
+    seat_prefs: dict | None = None
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -66,6 +70,7 @@ SELECT s.id, s.user_id, s.dep_code, s.arr_code, s.travel_date,
        s.muted_until, s.created_at,
        s.autobuy_enabled, s.autobuy_friend_id, s.autobuy_friend_ids, s.autobuy_payment_method,
        s.autobuy_seat_strategy, s.autobuy_seat_adjacency, s.autobuy_lap_child_ids,
+       s.seat_prefs,
        (SELECT array_agg(TRIM(BOTH ' ' FROM (fc3.firstname || ' ' || fc3.lastname)))
           FROM railway_friends_cache fc3 WHERE fc3.id = ANY(s.autobuy_lap_child_ids)) AS autobuy_lap_child_names,
        sd.name_uz AS dep_name, sa.name_uz AS arr_name,
@@ -114,7 +119,20 @@ def _row_to_sub(row: asyncpg.Record) -> SubscriptionRow:
         autobuy_seat_adjacency=row.get("autobuy_seat_adjacency") or "any",
         autobuy_lap_child_ids=[int(x) for x in (row.get("autobuy_lap_child_ids") or [])] or None,
         autobuy_lap_child_names=list(row.get("autobuy_lap_child_names") or []) or None,
+        seat_prefs=load_seat_prefs(row.get("seat_prefs")),
     )
+
+
+def load_seat_prefs(raw) -> dict | None:
+    """No JSON codec is registered on the pool, so JSONB arrives as text."""
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return None
+    return raw or None
 
 
 async def list_for_user(pool: asyncpg.Pool, user_id: int,
@@ -147,6 +165,7 @@ async def create(
     train_numbers: list[str],
     car_types: list[str],
     berth: str,
+    seat_prefs: dict | None = None,
 ) -> SubscriptionRow:
     # Slot enforcement (app layer)
     slot = await user_service.get_slot_stats(pool, user_id)
@@ -161,12 +180,13 @@ async def create(
             """
             INSERT INTO subscriptions
               (user_id, dep_code, arr_code, travel_date,
-               train_numbers, car_types, berth, is_active)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE)
+               train_numbers, car_types, berth, is_active, seat_prefs)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE, $8::jsonb)
             RETURNING id
             """,
             user_id, dep_code, arr_code, travel_date,
             train_numbers, car_types, berth,
+            json.dumps(seat_prefs, ensure_ascii=False) if seat_prefs else None,
         )
         # Trigger watch_groups recompute (cheap upsert)
         await _refresh_watch_group(conn, dep_code, arr_code, travel_date)
@@ -390,3 +410,18 @@ def validate_payload(
         if not any(t in BERTH_TYPES for t in car_types):
             from app.core.errors import InvalidPayload
             raise InvalidPayload("berth applies only to плацкарта/купе")
+
+
+def validate_seat_prefs(raw, car_types: list[str]) -> dict | None:
+    """The map choice, normalised; None when nothing restricts the seats.
+
+    A choice for a car type the subscription does not watch is dropped rather
+    than refused: the wizard keeps it while the user flips car types back and
+    forth, and it would never match anything anyway."""
+    try:
+        prefs = seat_layout.normalize_prefs(raw)
+    except seat_layout.InvalidSeatPrefs as exc:
+        raise InvalidPayload(str(exc), {"code": "seat_prefs_invalid"})
+    if prefs and car_types:
+        prefs = {t: p for t, p in prefs.items() if t in car_types} or None
+    return prefs
