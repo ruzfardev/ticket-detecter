@@ -108,6 +108,7 @@ export function CarTypePicker() {
       // Lower/upper only applies to two car types, so asking for it here would
       // quietly narrow "any car" down to them.
       setField("berth", "any");
+      setField("seat_prefs", {});
       navigate("/new/confirm");
       return;
     }
@@ -166,7 +167,7 @@ export function CarTypePicker() {
       )}
 
       {!isLoading && (
-        <ListGroup footer="Faqat plaskart va kupe past/tepa o'rinni qo'llab-quvvatlaydi.">
+        <ListGroup footer="Plaskart va kupeda keyingi qadamda joylarni xaritadan tanlaysiz.">
           {shown.map(o => {
             const checked = selected.includes(o.type);
             return (

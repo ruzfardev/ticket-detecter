@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { SeatAdjacency, Subscription } from "@/api/client";
+import { prefsFromBerth, type SeatPrefs } from "@/lib/carLayouts";
 
 export type Berth = "lower" | "upper" | "any";
 export type PayMethod = "hamkorbank" | "payme";
@@ -20,7 +21,13 @@ export type WizardState = {
   any_train: boolean;
   car_types: string[];
   any_car_type: boolean;
+  // Older lower/upper filter. The wizard no longer sets it: the seat map
+  // (seat_prefs) carries "Pastki" / "Tepa" as seat sets. Kept so a saved
+  // subscription round-trips.
   berth: Berth;
+  // Seats marked on the купе/плацкарт map, per car type. Empty seat lists
+  // are kept while the wizard runs (they remember the mode) and dropped on save.
+  seat_prefs: SeatPrefs;
   // Auto-buy is configured inline on the last step. It lives here rather than
   // in Confirm's local state so a detour to /cards/add doesn't lose it.
   autobuy_enabled: boolean;
@@ -51,6 +58,7 @@ const initial = {
   car_types: [] as string[],
   any_car_type: false,
   berth: "any" as Berth,
+  seat_prefs: {} as SeatPrefs,
   autobuy_enabled: false,
   autobuy_friend_ids: [] as number[],
   autobuy_lap_child_ids: [] as number[],
@@ -83,7 +91,10 @@ export const useWizard = create<WizardState>()(
         any_train: sub.train_numbers.length === 0,
         car_types: sub.car_types,
         any_car_type: sub.car_types.length === 0,
-        berth: sub.berth,
+        // An older lower/upper subscription opens as the same seats on the
+        // map, so editing it saves one filter, not two.
+        berth: "any",
+        seat_prefs: sub.seat_prefs ?? prefsFromBerth(sub.berth, sub.car_types) ?? {},
         autobuy_enabled: sub.autobuy_enabled,
         autobuy_friend_ids:
           sub.autobuy_friend_ids?.length ? sub.autobuy_friend_ids

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   CalendarDays, TrainFront, Armchair, Activity,
   Pause, Play, Trash2, ArrowDownToLine, ArrowUpToLine, Minus,
-  Zap, Pencil,
+  Zap, Pencil, LayoutGrid,
 } from "lucide-react";
 
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/api/client";
 import { useWizard } from "@/store/wizard";
 import { carTypeLabels } from "@/lib/cartypes";
+import { prefRows } from "@/lib/carLayouts";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTelegram } from "@/hooks/useTelegram";
 import { Screen } from "@/components/Screen";
@@ -101,6 +102,7 @@ export function SubDetails() {
   }
 
   const { Icon: BerthIcon, text: berthText } = berth(sub.berth);
+  const seatRows = prefRows(sub.seat_prefs);
   const busy = toggle.isPending || remove.isPending;
 
   return (
@@ -131,11 +133,22 @@ export function SubDetails() {
           title={carTypeLabels(sub.car_types) || "Barchasi"}
           subtitle="Vagon turi"
         />
-        <ListRow
-          before={<BerthIcon className="h-5 w-5 text-ink" strokeWidth={1.75} />}
-          title={berthText}
-          subtitle="Joy turi"
-        />
+        {seatRows.length > 0 ? (
+          seatRows.map(r => (
+            <ListRow
+              key={r.type}
+              before={<LayoutGrid className="h-5 w-5 text-ink" strokeWidth={1.75} />}
+              title={r.text}
+              subtitle={`Joylar · ${r.type}`}
+            />
+          ))
+        ) : (
+          <ListRow
+            before={<BerthIcon className="h-5 w-5 text-ink" strokeWidth={1.75} />}
+            title={berthText}
+            subtitle="Joy turi"
+          />
+        )}
         <ListRow
           before={<Activity className="h-5 w-5 text-ink" strokeWidth={1.75} />}
           title={sub.is_active ? "Aktiv" : "Pauzada"}

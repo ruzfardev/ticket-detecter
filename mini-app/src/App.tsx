@@ -6,7 +6,7 @@ import { RoutePicker } from "./screens/RoutePicker";
 import { DateScreen } from "./screens/DateScreen";
 import { TrainPicker } from "./screens/TrainPicker";
 import { CarTypePicker } from "./screens/CarTypePicker";
-import { BerthPicker } from "./screens/BerthPicker";
+import { SeatMapPicker } from "./screens/SeatMapPicker";
 import { Confirm } from "./screens/Confirm";
 import { SubDetails } from "./screens/SubDetails";
 import { Premium } from "./screens/Premium";
@@ -49,7 +49,7 @@ export function App() {
       <Route path="/new/date"       element={<DateScreen />} />
       <Route path="/new/train"      element={<TrainPicker />} />
       <Route path="/new/car-type"   element={<CarTypePicker />} />
-      <Route path="/new/berth"      element={<BerthPicker />} />
+      <Route path="/new/berth"      element={<SeatMapPicker />} />
       <Route path="/new/confirm"    element={<Confirm />} />
       <Route path="/sub/:id"          element={<SubDetails />} />
       <Route path="/sub/:id/autobuy"  element={<AutobuyConfig />} />

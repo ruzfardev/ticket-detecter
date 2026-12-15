@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Check, CreditCard, Zap } from "lucide-react";
+import { AlertTriangle, Check, CreditCard, Zap } from "lucide-react";
 
 import {
   getCard,
@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { ListGroup, ListRow } from "@/components/ui/list";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { MAX_SEATED, passengerProblem } from "@/lib/passengers";
+import { autobuyProblem } from "@/lib/carLayouts";
 
 const MAX_PASSENGERS = MAX_SEATED;
 
@@ -127,6 +128,9 @@ export function AutobuyConfig() {
   const friends = friendsQ.data ?? [];
   const validCount = friendIds.filter(id => friends.some(f => f.id === id)).length;
   const problem = passengerProblem(friends, sub.travel_date, friendIds, lapIds);
+  const seatProblem = enabled
+    ? autobuyProblem(sub.seat_prefs, validCount, validCount > 1 && adjacency === "together")
+    : null;
   const canSave =
     !save.isPending &&
     (!enabled ||
@@ -181,6 +185,13 @@ export function AutobuyConfig() {
 
           {validCount > 1 && (
             <SeatAdjacencyPicker value={adjacency} onChange={setAdjacency} />
+          )}
+
+          {seatProblem && (
+            <div className="flex items-start gap-2 rounded-lg border border-warning/50 bg-warning/10 p-3 text-body-sm text-ink">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" strokeWidth={1.75} />
+              <span>{seatProblem}</span>
+            </div>
           )}
 
           {validCount > 1 && (

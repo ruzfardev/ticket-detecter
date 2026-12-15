@@ -1,5 +1,6 @@
 import axios from "axios";
 import { mockApi } from "./mock";
+import type { SeatPrefs } from "@/lib/carLayouts";
 
 const initData = window.Telegram?.WebApp?.initData ?? "";
 
@@ -98,6 +99,8 @@ export type Subscription = {
   train_numbers: string[];
   car_types: string[];
   berth: "lower" | "upper" | "any";
+  /** Seats marked on the купе/плацкарт map, per car type; null = any seat. */
+  seat_prefs?: SeatPrefs | null;
   is_active: boolean;
   muted_until: string | null;
   created_at: string;
@@ -240,6 +243,7 @@ export const createSubscription = (body: {
   dep_code: string; arr_code: string; travel_date: string;
   train_numbers: string[];
   car_types: string[]; berth: "lower" | "upper" | "any";
+  seat_prefs?: SeatPrefs | null;
 }) =>
   mockApi.isEnabled
     ? mockApi.createSubscription(body)

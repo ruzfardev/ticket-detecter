@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   MapPin, CalendarDays, TrainFront, Armchair, ArrowDownToLine, ArrowUpToLine,
-  Check, CreditCard, Link2, Zap,
+  AlertTriangle, Check, CreditCard, LayoutGrid, Link2, Zap,
 } from "lucide-react";
 
 import {
@@ -12,6 +12,7 @@ import {
   type Subscription,
 } from "@/api/client";
 import { carTypeLabels } from "@/lib/cartypes";
+import { autobuyProblem, cleanPrefs, prefRows, isMapType } from "@/lib/carLayouts";
 import { MAX_SEATED, passengerProblem } from "@/lib/passengers";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useWizardGuard } from "@/hooks/useWizardGuard";
@@ -53,6 +54,13 @@ export function Confirm() {
   const hasCard = !!cardQ.data;
   const problem = passengerProblem(friends, w.travel_date, friendIds, lapIds);
   const autobuyReady = !autobuy || (linked && validCount >= 1 && !problem && hasCard);
+  const seatPrefs = cleanPrefs(w.seat_prefs, w.car_types);
+  const seatRows = prefRows(seatPrefs);
+  const hasMap = w.car_types.some(isMapType);
+  // A warning, not a block: the user may add seats later, or rely on 'partial'.
+  const seatProblem = autobuy
+    ? autobuyProblem(seatPrefs, validCount, validCount > 1 && w.autobuy_seat_adjacency === "together")
+    : null;
 
   const editingId = w.editing_sub_id;
   const subsQ = useQuery({
@@ -71,6 +79,7 @@ export function Confirm() {
       train_numbers: w.train_numbers,
       car_types: w.car_types,
       berth: w.berth,
+      seat_prefs: seatPrefs,
     });
   };
 
@@ -210,6 +219,25 @@ export function Confirm() {
           chevron
           onClick={() => navigate("/new/car-type")}
         />
+        {hasMap && seatRows.length === 0 && (
+          <ListRow
+            before={<LayoutGrid className="h-5 w-5 text-ink" strokeWidth={1.75} />}
+            title="Istalgan joy"
+            subtitle="Joylar"
+            chevron
+            onClick={() => navigate("/new/berth")}
+          />
+        )}
+        {hasMap && seatRows.map(r => (
+          <ListRow
+            key={r.type}
+            before={<LayoutGrid className="h-5 w-5 text-ink" strokeWidth={1.75} />}
+            title={r.text}
+            subtitle={`Joylar · ${r.type}`}
+            chevron
+            onClick={() => navigate("/new/berth")}
+          />
+        ))}
         {berthLabel && (
           <ListRow
             before={<BerthIcon className="h-5 w-5 text-ink" strokeWidth={1.75} />}
@@ -348,6 +376,19 @@ export function Confirm() {
             </ListGroup>
           )}
         </>
+      )}
+
+      {seatProblem && (
+        <div className="flex items-start gap-2 rounded-lg border border-warning/50 bg-warning/10 p-3 text-body-sm text-ink">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" strokeWidth={1.75} />
+          <span>{seatProblem}</span>
+        </div>
+      )}
+
+      {autobuy && seatPrefs && (
+        <p className="text-body-sm text-muted px-1">
+          Bot faqat tanlangan joylarni bron qiladi. eticket boshqa joy bersa, buyurtma bekor qilinadi va kuzatuv davom etadi.
+        </p>
       )}
 
       <p className="text-body-sm text-muted px-1">
