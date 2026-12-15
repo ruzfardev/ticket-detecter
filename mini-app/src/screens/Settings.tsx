@@ -3,10 +3,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   MessageCircle, Megaphone, Heart, Monitor, Sun, Moon,
-  Train, LinkIcon, Users, Unlink, CreditCard, Receipt,
+  Train, LinkIcon, Users, Unlink, CreditCard, Receipt, Sparkles, Clock,
 } from "lucide-react";
 
-import { getCard, getRailwayStatus, unlinkRailway } from "@/api/client";
+import { getCard, getMe, getRailwayStatus, unlinkRailway } from "@/api/client";
+import { premiumLeft } from "@/lib/premium";
 import { useTelegram } from "@/hooks/useTelegram";
 import { useTheme, type Palette, type ThemeMode } from "@/store/theme";
 import { Screen } from "@/components/Screen";
@@ -38,6 +39,9 @@ export function Settings() {
 
   const accountQ = useQuery({ queryKey: ["railwayAccount"], queryFn: getRailwayStatus });
   const cardQ = useQuery({ queryKey: ["card"], queryFn: getCard });
+  const meQ = useQuery({ queryKey: ["me"], queryFn: getMe });
+  const user = meQ.data?.user;
+  const left = premiumLeft(user?.tier, user?.premium_until);
   const unlink = useMutation({
     mutationFn: unlinkRailway,
     onSuccess: () => {
@@ -51,6 +55,31 @@ export function Settings() {
 
   return (
     <Screen tabbed padded title="Sozlamalar">
+      {/* The plan first: it is what people come here to check. */}
+      {user && (
+        <ListGroup label="Tarif">
+          {left ? (
+            <ListRow
+              before={left.urgent
+                ? <Clock className="h-5 w-5 text-warning" strokeWidth={1.75} />
+                : <Sparkles className="h-5 w-5 text-coral" strokeWidth={1.75} />}
+              title="Premium"
+              subtitle={left.short ? `${left.until} · ${left.short === "bugun tugaydi" ? left.short : `${left.days} kun qoldi`}` : "Cheklanmagan"}
+              onClick={() => navigate("/premium")}
+              chevron
+            />
+          ) : (
+            <ListRow
+              before={<Sparkles className="h-5 w-5 text-coral" strokeWidth={1.75} />}
+              title="Free"
+              subtitle="1 ta xabarnoma · har 30 s — Premium olish"
+              onClick={() => navigate("/premium")}
+              chevron
+            />
+          )}
+        </ListGroup>
+      )}
+
       <div className="space-y-2">
         <div className="px-4 text-caption-upper uppercase text-muted">Ko'rinish</div>
         <div className="flex gap-1 rounded-lg bg-surface-card p-1">

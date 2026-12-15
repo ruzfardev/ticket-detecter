@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { ListGroup } from "@/components/ui/list";
 import { cn } from "@/lib/utils";
 import { formatShortDate, tashkentDate } from "@/lib/dates";
+import { premiumLeft } from "@/lib/premium";
 
 /* ── Small building blocks ─────────────────────────────────────────── */
 
@@ -187,6 +188,8 @@ export function Home() {
 
   const name =
     [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(" ") || "Mehmon";
+  const firstName = tgUser?.first_name || "Mehmon";
+  const left = premiumLeft(user.tier, user.premium_until);
   const go = (path: string) => () => { haptic.selection(); navigate(path); };
 
   const handleNew = () => {
@@ -248,40 +251,57 @@ export function Home() {
 
   return (
     <Screen tabbed padded>
-      {/* Top strip — mark only (Telegram already draws the bot name right
-          above this), then the account facts as one quiet line: tier, poll
-          cadence, eticket link. Not badges: nothing here competes with the
-          OTP banner or the CTA for attention. */}
-      <header className="flex h-8 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5 text-ink">
-          <Logo size={22} />
-          <div className="flex min-w-0 items-center gap-1.5 truncate text-caption text-muted">
-            <span className={cn("font-medium", isFree ? "text-body" : "text-coral")}>
-              {isFree ? "Free" : "Premium"}
-            </span>
-            {intervalS !== undefined && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="inline-flex items-center gap-1">
-                  {isFree
-                    ? <RefreshCw width={11} height={11} strokeWidth={2} />
-                    : <Zap width={11} height={11} strokeWidth={2} className="text-coral" />}
-                  har {intervalS} s
-                </span>
-              </>
-            )}
-            {linked && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="inline-flex items-center gap-1 truncate">
-                  <CheckCircle2 width={11} height={11} strokeWidth={2} className="text-success" />
-                  eticket ulangan
-                </span>
-              </>
-            )}
+      {/* Top: who is here and what plan they are on. The plan chip is where
+          the days of premium left live, and it opens the Premium page. Quiet
+          chips, not badges: nothing here competes with the OTP banner or the
+          CTA for attention. */}
+      <header className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 text-ink">
+            <Logo size={26} />
+            <div className="min-w-0 leading-tight">
+              <div className="text-caption text-muted">Salom,</div>
+              <div className="truncate text-title-sm text-ink">{firstName}</div>
+            </div>
           </div>
+          <Avatar url={tgUser?.photo_url} name={name} onClick={go("/settings")} />
         </div>
-        <Avatar url={tgUser?.photo_url} name={name} onClick={go("/settings")} />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={go("/premium")}
+            aria-label={left ? `Premium, ${left.until}` : "Free tarif — Premium olish"}
+            className={cn(
+              "inline-flex h-7 items-center gap-1.5 rounded-pill px-2.5 text-caption font-medium text-ink",
+              "transition-transform active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/40",
+              left
+                ? left.urgent ? "bg-warning/20" : "bg-coral/15"
+                : "border border-coral/50 bg-canvas",
+            )}
+          >
+            {left?.urgent
+              ? <Clock width={13} height={13} strokeWidth={2.25} className="text-warning" />
+              : <Sparkles width={13} height={13} strokeWidth={2.25} className="text-coral" />}
+            {left
+              ? <>Premium{left.short && <span className="tabular-nums"> · {left.short}</span>}</>
+              : <>Free · Premium olish</>}
+            <ChevronRight width={13} height={13} strokeWidth={2.25} className="-mr-0.5 text-muted" />
+          </button>
+          {intervalS !== undefined && (
+            <span className="inline-flex h-7 items-center gap-1 rounded-pill bg-surface-card px-2.5 text-caption text-muted">
+              {isFree
+                ? <RefreshCw width={12} height={12} strokeWidth={2} />
+                : <Zap width={12} height={12} strokeWidth={2} className="text-coral" />}
+              har {intervalS} s
+            </span>
+          )}
+          {linked && (
+            <span className="inline-flex h-7 items-center gap-1 rounded-pill bg-surface-card px-2.5 text-caption text-muted">
+              <CheckCircle2 width={12} height={12} strokeWidth={2} className="text-success" />
+              eticket
+            </span>
+          )}
+        </div>
       </header>
 
       {/* Awaiting-OTP banner — the one time-critical element, always first. */}

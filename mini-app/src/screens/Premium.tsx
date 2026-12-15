@@ -10,15 +10,7 @@ import { Money } from "@/components/Money";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-
-function formatUntil(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  try {
-    return new Date(iso).toLocaleDateString();
-  } catch {
-    return null;
-  }
-}
+import { premiumLeft } from "@/lib/premium";
 
 const BENEFITS = [
   { Icon: Gauge,  text: "Har 10 sekundda tekshirish (oddiy: 30s)" },
@@ -53,7 +45,7 @@ export function Premium() {
   if (!me.data || !plans.data) return <StatusView kind="error" />;
 
   const tier = me.data.user.tier;
-  const until = formatUntil(me.data.user.premium_until);
+  const left = premiumLeft(tier, me.data.user.premium_until);
 
   return (
     <Screen tabbed padded>
@@ -68,11 +60,35 @@ export function Premium() {
           Kengroq imkoniyat.
         </h1>
         <p className="text-body-md text-body">
-          {tier === "premium" && until
-            ? `Sizning Premium ${until} gacha aktiv.`
+          {left
+            ? left.short
+              ? `Sizning Premium ${left.until} aktiv.`
+              : "Sizning Premium cheklanmagan."
             : "Free tarifida 1 ta xabarnoma, 30 sekund tekshirish. Premium 3× tezroq."}
         </p>
       </section>
+
+      {/* How much is left, so renewing is a decision, not a surprise */}
+      {left && left.short && (
+        <div
+          className={cn(
+            "flex items-center gap-4 rounded-lg border p-4",
+            left.urgent ? "border-warning/40 bg-warning/10" : "border-coral/25 bg-coral/10",
+          )}
+        >
+          <div className="font-display text-display-lg font-semibold tabular-nums text-ink">
+            {left.days}
+          </div>
+          <div className="min-w-0">
+            <div className="text-title-sm text-ink">
+              {left.short === "bugun tugaydi" ? "Bugun tugaydi" : "kun qoldi"}
+            </div>
+            <div className="text-body-sm text-muted">
+              {left.urgent ? "Uzaytirish uchun pastdan tarif tanlang" : "Tugagach — Free: 1 xabarnoma, har 30 s"}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Benefits */}
       <Card variant="feature" pad="lg">
