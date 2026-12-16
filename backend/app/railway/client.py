@@ -30,6 +30,10 @@ from app.railway.models import (
 TRAINS_LIST_URL = f"{BASE_URL}/api/v3/handbook/trains/list"
 TRAIN_DETAIL_URL = f"{BASE_URL}/api/v1/handbook/trains"
 
+# eticket rotates this cookie on EVERY response and stops honouring an old
+# value after a few uses, so it must be carried forward like a browser does.
+FLOW_COOKIE = "__Host-tass-flow"
+
 
 # ---- Token bucket -----------------------------------------------------------
 
@@ -83,6 +87,25 @@ class RailwayClient:
         self._pool = pool
         self._http = httpx.AsyncClient(timeout=20)
         self._list_cache: dict[tuple[str, str, str], _CacheEntry] = {}
+        self._flow: str | None = None        # newest flow-cookie value seen
+        self._flow_base: str = ""            # stored cookie_str it was seen on
+
+    def _with_flow(self, headers: dict[str, str]) -> dict[str, str]:
+        """Swap the stored (stale) flow cookie for the newest one we have."""
+        stored = headers.get("Cookie", "")
+        if stored != self._flow_base:        # a fresh login: start from its cookie
+            self._flow_base = stored
+            self._flow = None
+        if self._flow:
+            parts = [p for p in stored.split("; ") if p and not p.startswith(f"{FLOW_COOKIE}=")]
+            parts.append(f"{FLOW_COOKIE}={self._flow}")
+            headers = {**headers, "Cookie": "; ".join(parts)}
+        return headers
+
+    def _remember_flow(self, r: httpx.Response) -> None:
+        for v in r.headers.get_list("set-cookie"):
+            if v.startswith(f"{FLOW_COOKIE}="):
+                self._flow = v.split(";", 1)[0].split("=", 1)[1]
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -102,7 +125,7 @@ class RailwayClient:
             return cached.data
 
         await get_bucket().acquire()
-        headers = (await get_or_refresh_auth(self._pool)).as_headers()
+        headers = self._with_flow((await get_or_refresh_auth(self._pool)).as_headers())
         payload = {
             "directions": {
                 "forward": {
@@ -116,6 +139,7 @@ class RailwayClient:
             r = await self._http.post(TRAINS_LIST_URL, json=payload, headers=headers)
         except httpx.HTTPError as e:
             raise RailwayUnavailable(f"list_trains network error: {e}")
+        self._remember_flow(r)
 
         await self._maybe_handle_status(r)
 
@@ -167,7 +191,7 @@ class RailwayClient:
         train_id: str | None,
     ) -> list[CarDetail]:
         await get_bucket().acquire()
-        headers = (await get_or_refresh_auth(self._pool)).as_headers()
+        headers = self._with_flow((await get_or_refresh_auth(self._pool)).as_headers())
         payload = {
             "depDate": date,
             "depStationCode": dep_code,
@@ -179,6 +203,7 @@ class RailwayClient:
             r = await self._http.post(TRAIN_DETAIL_URL, json=payload, headers=headers)
         except httpx.HTTPError as e:
             raise RailwayUnavailable(f"train_detail network error: {e}")
+        self._remember_flow(r)
 
         await self._maybe_handle_status(r)
 
