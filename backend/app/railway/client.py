@@ -217,6 +217,13 @@ class RailwayClient:
                 "UPDATE railway_credentials SET access_token = NULL WHERE is_active"
             )
             raise RailwayUnavailable("railway auth invalidated (401)")
+        if r.status_code == 403 and "RISK_FLOW_REQUIRED" in r.text:
+            # The session lost its risk-flow cookie (see login_flow). Dropping
+            # the cached login makes the next call log in again and get a new one.
+            await self._pool.execute(
+                "UPDATE railway_credentials SET access_token = NULL WHERE is_active"
+            )
+            raise RailwayUnavailable("railway risk-flow cookie missing (403)")
         if r.status_code != 200:
             logger.warning("railway_unexpected_status",
                            status=r.status_code, body=r.text[:200])

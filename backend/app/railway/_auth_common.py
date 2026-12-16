@@ -146,6 +146,21 @@ async def login_flow(
         if not csrf_value:
             raise RuntimeError("No XSRF-TOKEN cookie returned by /api/v1/csrf-token")
 
+        # Step 1b: the site's own page-load call. Since 2026-12-16 eticket
+        # refuses train search (403 RISK_FLOW_REQUIRED / NO_TOKEN) unless the
+        # session carries the `__Host-tass-flow` cookie, which this plain GET
+        # (answers 204) sets. Best-effort: a failure here must not break login.
+        try:
+            lr = await client.get(
+                f"{base_url}/api/v1/line-runner",
+                headers={**common, "X-XSRF-TOKEN": csrf_value,
+                         "Cookie": "; ".join(f"{k}={v}" for k, v in cookies.items())},
+            )
+            for name, value in lr.cookies.items():
+                cookies[name] = value
+        except httpx.HTTPError:
+            pass
+
         cookie_str = "; ".join(f"{k}={v}" for k, v in cookies.items())
 
         # Step 2: login
