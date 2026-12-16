@@ -42,15 +42,30 @@ async def run_cycle() -> None:
     if not groups:
         return
     logger.debug("worker_due_groups", count=len(groups))
-    for g in groups:
-        try:
-            await _process_group(pool, g)
-        except RateLimited:
-            logger.warning("worker_rate_limited_break")
-            return  # whole tick aborts; cooldown set by client
-        except Exception as e:
-            logger.exception("worker_group_error", group=dict(g), error=str(e))
-            await _mark_polled(pool, g["id"], g["has_premium"])
+
+    # Routes are checked a few at a time, not one after another: a full pass
+    # over ~20 routes took ~80 s, which is the real gap between alerts. The
+    # shared token bucket still caps the total call rate to eticket.
+    sem = asyncio.Semaphore(max(1, settings.watcher_group_concurrency))
+    rate_limited = False
+
+    async def _one(g: asyncpg.Record) -> None:
+        nonlocal rate_limited
+        async with sem:
+            if rate_limited:
+                return
+            try:
+                await _process_group(pool, g)
+            except RateLimited:
+                # Whole tick aborts; the cooldown is set by the client.
+                if not rate_limited:
+                    logger.warning("worker_rate_limited_break")
+                rate_limited = True
+            except Exception as e:
+                logger.exception("worker_group_error", group=dict(g), error=str(e))
+                await _mark_polled(pool, g["id"], g["has_premium"])
+
+    await asyncio.gather(*(_one(g) for g in groups))
 
 
 async def _maybe_refresh_groups(pool: asyncpg.Pool) -> None:

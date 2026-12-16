@@ -61,6 +61,8 @@ class Settings(BaseSettings):
     watcher_free_interval_s: int = 30
     watcher_dedup_minutes: int = 30
     watcher_rate_per_second: float = 2.0
+    # Routes polled side by side within one tick.
+    watcher_group_concurrency: int = 4
     watcher_detail_jitter: float = 0.5
     watcher_list_cache_ttl: int = 5
     railway_cooldown_429: int = 300
