@@ -89,6 +89,9 @@ class RailwayClient:
         self._list_cache: dict[tuple[str, str, str], _CacheEntry] = {}
         self._flow: str | None = None        # newest flow-cookie value seen
         self._flow_base: str = ""            # stored cookie_str it was seen on
+        # One call on the wire at a time: the cookie rotates per response, so
+        # two overlapping calls would both send the same (soon stale) value.
+        self._wire = asyncio.Lock()
 
     def _with_flow(self, headers: dict[str, str]) -> dict[str, str]:
         """Swap the stored (stale) flow cookie for the newest one we have."""
@@ -125,7 +128,7 @@ class RailwayClient:
             return cached.data
 
         await get_bucket().acquire()
-        headers = self._with_flow((await get_or_refresh_auth(self._pool)).as_headers())
+        auth = await get_or_refresh_auth(self._pool)
         payload = {
             "directions": {
                 "forward": {
@@ -135,11 +138,13 @@ class RailwayClient:
                 }
             }
         }
-        try:
-            r = await self._http.post(TRAINS_LIST_URL, json=payload, headers=headers)
-        except httpx.HTTPError as e:
-            raise RailwayUnavailable(f"list_trains network error: {e}")
-        self._remember_flow(r)
+        async with self._wire:
+            headers = self._with_flow(auth.as_headers())
+            try:
+                r = await self._http.post(TRAINS_LIST_URL, json=payload, headers=headers)
+            except httpx.HTTPError as e:
+                raise RailwayUnavailable(f"list_trains network error: {e}")
+            self._remember_flow(r)
 
         await self._maybe_handle_status(r)
 
@@ -191,7 +196,7 @@ class RailwayClient:
         train_id: str | None,
     ) -> list[CarDetail]:
         await get_bucket().acquire()
-        headers = self._with_flow((await get_or_refresh_auth(self._pool)).as_headers())
+        auth = await get_or_refresh_auth(self._pool)
         payload = {
             "depDate": date,
             "depStationCode": dep_code,
@@ -199,11 +204,13 @@ class RailwayClient:
             "trainNumber": train_number,
             "trainId": train_id,
         }
-        try:
-            r = await self._http.post(TRAIN_DETAIL_URL, json=payload, headers=headers)
-        except httpx.HTTPError as e:
-            raise RailwayUnavailable(f"train_detail network error: {e}")
-        self._remember_flow(r)
+        async with self._wire:
+            headers = self._with_flow(auth.as_headers())
+            try:
+                r = await self._http.post(TRAIN_DETAIL_URL, json=payload, headers=headers)
+            except httpx.HTTPError as e:
+                raise RailwayUnavailable(f"train_detail network error: {e}")
+            self._remember_flow(r)
 
         await self._maybe_handle_status(r)
 
