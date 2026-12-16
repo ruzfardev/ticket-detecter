@@ -24,7 +24,7 @@ from app.core.errors import RailwayUnavailable, RateLimited
 from app.core.logging import logger
 from app.db import get_pool
 from app.railway import get_client, seat_layout
-from app.services import seat_stats
+from app.services import ops_alerts, seat_stats
 from app.services.subscription_service import load_seat_prefs
 from app.worker import matcher
 from app.worker.formatter import format_alert
@@ -123,8 +123,10 @@ async def _process_group(pool: asyncpg.Pool, g: asyncpg.Record) -> None:
     except RailwayUnavailable as e:
         logger.warning("worker_list_unavailable",
                        group=g["id"], error=str(e))
+        ops_alerts.search_health.fail(str(e)[:200])
         await _mark_polled(pool, g["id"], g["has_premium"])
         return
+    ops_alerts.search_health.ok(time.monotonic())
 
     if not trains:
         await _mark_polled(pool, g["id"], g["has_premium"])

@@ -33,6 +33,7 @@ from app.webhooks import telegram as webhooks_telegram
 
 _started_at = time.monotonic()
 _polling_task: asyncio.Task | None = None
+_ops_task: asyncio.Task | None = None
 
 
 @asynccontextmanager
@@ -63,9 +64,21 @@ async def lifespan(_app: FastAPI):
     else:
         logger.warning("bot_token_missing", hint="bot disabled, set BOT_TOKEN to enable")
 
+    global _ops_task
+    if settings.bot_token and settings.admin_id_set:
+        from app.db import get_pool
+        from app.services import ops_alerts
+        _ops_task = asyncio.create_task(ops_alerts.worker_watch_loop(get_pool()))
+
     try:
         yield
     finally:
+        if _ops_task is not None:
+            _ops_task.cancel()
+            try:
+                await _ops_task
+            except (asyncio.CancelledError, Exception):
+                pass
         if _polling_task is not None:
             _polling_task.cancel()
             try:

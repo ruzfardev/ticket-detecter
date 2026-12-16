@@ -59,7 +59,7 @@ def _due(name: str, every_s: int) -> bool:
 
 async def _main_loop() -> None:
     from app.db import get_pool
-    from app.services import autobuy_service, seat_stats
+    from app.services import autobuy_service, ops_alerts, seat_stats
     from app.tasks import onboarding_nudge, trip_reminders
 
     while not _stop.is_set():
@@ -81,6 +81,10 @@ async def _main_loop() -> None:
                 logger.info("autobuy_expirer_swept", count=n)
         except Exception as e:
             logger.exception("autobuy_expirer_unhandled", error=str(e))
+        try:
+            await ops_alerts.search_health_tick()
+        except Exception as e:
+            logger.exception("ops_alert_unhandled", error=str(e))
         try:
             await _maybe_expire_premium(get_pool())
         except Exception as e:
