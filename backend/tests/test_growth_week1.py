@@ -117,6 +117,7 @@ def test_nudge_claims_before_sending_and_skips_rows_claimed_elsewhere(monkeypatc
     n = asyncio.run(nudge.run(pool, now=_at(12)))
     assert n == 1 and sent == [11] and pool.claimed == [1]
     sql = pool.query[0]
+    assert "$1 -" not in sql and "$1::timestamptz -" in sql   # asyncpg cannot infer $1's type
     for guard in ("nudged_at IS NULL", "blocked_at IS NULL", "NOT u.promo_opt_out",
                   "last_promo_at", "NOT EXISTS (SELECT 1 FROM subscriptions"):
         assert guard in sql

@@ -178,8 +178,8 @@ async def warn_premium_ending(pool: asyncpg.Pool, now: datetime | None = None) -
         """
         SELECT id, tg_user_id, lang, premium_until FROM users
         WHERE tier = 'premium'
-          AND premium_until > $1 + interval '12 hours'
-          AND premium_until <= $1 + interval '36 hours'
+          AND premium_until > $1::timestamptz + interval '12 hours'
+          AND premium_until <= $1::timestamptz + interval '36 hours'
           AND premium_warned_for IS DISTINCT FROM premium_until
           AND blocked_at IS NULL
           AND NOT (tg_user_id = ANY($2::bigint[]))
@@ -230,7 +230,7 @@ async def follow_up_empty_alerts(pool: asyncpg.Pool, now: datetime | None = None
         JOIN users u ON u.id = s.user_id
         JOIN stations sd ON sd.code = s.dep_code
         JOIN stations sa ON sa.code = s.arr_code
-        WHERE s.travel_date BETWEEN $1 - 2 AND $1 - 1
+        WHERE s.travel_date BETWEEN $1::date - 2 AND $1::date - 1
           AND s.followup_sent_at IS NULL
           AND u.blocked_at IS NULL
           AND NOT EXISTS (SELECT 1 FROM notification_log n WHERE n.subscription_id = s.id)
@@ -315,9 +315,9 @@ async def ask_feedback(pool: asyncpg.Pool, now: datetime | None = None) -> int:
         SELECT DISTINCT ON (u.id) u.id, u.tg_user_id, u.lang
         FROM trip_reminders r JOIN users u ON u.id = r.user_id
         WHERE r.kind = 't24' AND r.status = 'sent'
-          AND r.dep_at BETWEEN $1 - interval '36 hours' AND $1 - interval '8 hours'
+          AND r.dep_at BETWEEN $1::timestamptz - interval '36 hours' AND $1::timestamptz - interval '8 hours'
           AND u.blocked_at IS NULL
-          AND (u.feedback_asked_at IS NULL OR u.feedback_asked_at < $1 - ($2 || ' days')::interval)
+          AND (u.feedback_asked_at IS NULL OR u.feedback_asked_at < $1::timestamptz - ($2 || ' days')::interval)
         LIMIT 50
         """,
         now, str(FEEDBACK_GAP_DAYS),
@@ -360,7 +360,7 @@ async def weekly_post(pool: asyncpg.Pool, now: datetime | None = None) -> str:
         """
         SELECT COALESCE(SUM(new_users), 0) AS users, COALESCE(SUM(alerts_created), 0) AS alerts,
                COALESCE(SUM(seat_found_events), 0) AS found, COALESCE(SUM(tickets_bought), 0) AS tickets
-        FROM stats_daily WHERE day > $1 - 7
+        FROM stats_daily WHERE day > $1::date - 7
         """,
         today,
     )
@@ -415,7 +415,7 @@ async def campaign_targets(pool: asyncpg.Pool, now: datetime | None = None) -> l
             WHERE s.user_id = u.id ORDER BY s.created_at DESC LIMIT 1
         ) last ON TRUE
         WHERE u.blocked_at IS NULL AND NOT u.promo_opt_out
-          AND (u.last_promo_at IS NULL OR u.last_promo_at < $1 - ($2 || ' days')::interval)
+          AND (u.last_promo_at IS NULL OR u.last_promo_at < $1::timestamptz - ($2 || ' days')::interval)
           AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id = u.id AND s.is_active)
         ORDER BY u.id
         """,

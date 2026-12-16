@@ -81,9 +81,9 @@ async def run(pool: asyncpg.Pool, now: datetime | None = None) -> int:
         WHERE u.nudged_at IS NULL
           AND u.blocked_at IS NULL
           AND NOT u.promo_opt_out
-          AND u.created_at <= $1 - ($2 || ' hours')::interval
-          AND u.created_at >  $1 - ($3 || ' hours')::interval
-          AND (u.last_promo_at IS NULL OR u.last_promo_at < $1 - ($4 || ' days')::interval)
+          AND u.created_at <= $1::timestamptz - ($2 || ' hours')::interval
+          AND u.created_at >  $1::timestamptz - ($3 || ' hours')::interval
+          AND (u.last_promo_at IS NULL OR u.last_promo_at < $1::timestamptz - ($4 || ' days')::interval)
           AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id = u.id)
         ORDER BY u.id
         LIMIT $5

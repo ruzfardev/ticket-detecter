@@ -130,3 +130,15 @@ def test_empty_alert_follow_up_offers_the_next_days(monkeypatch):
     assert [b["callback_data"] for b in btns] == ["follow:7:1", "follow:7:2"]
     assert "3.01" in btns[0]["text"] and "4.01" in btns[1]["text"]
     assert "NOT EXISTS (SELECT 1 FROM notification_log" in pool.sql[0]
+
+
+def test_every_time_parameter_is_typed():
+    # Seen on prod: "$1 - interval" with an untyped $1 resolves to interval -
+    # interval, and "timestamptz < interval" then fails. Every $1 in date
+    # arithmetic must carry its type.
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "app"
+    for f in (root / "services" / "growth.py", root / "tasks" / "onboarding_nudge.py"):
+        src = f.read_text()
+        assert not re.search(r"\$\d+ [-+] ", src), f.name
