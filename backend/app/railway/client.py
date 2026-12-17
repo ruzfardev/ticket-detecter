@@ -20,6 +20,7 @@ from app.core.config import settings
 from app.core.errors import RailwayUnavailable, RateLimited
 from app.core.logging import logger
 from app.railway.auth import BASE_URL, get_or_refresh_auth, set_cooldown
+from app.railway._auth_common import TRAINS_PAGE_REFERER
 from app.railway.models import (
     CarDetail,
     CarSummary,
@@ -136,10 +137,13 @@ class RailwayClient:
                     "depStationCode": dep_code,
                     "arvStationCode": arr_code,
                 }
-            }
+            },
+            # The site's own search sends this too (seen 2026-12-17); we only
+            # ever search inter-city trains.
+            "routeType": "INTERCITY",
         }
         async with self._wire:
-            headers = self._with_flow(auth.as_headers())
+            headers = self._with_flow(auth.as_headers(referer=TRAINS_PAGE_REFERER))
             try:
                 r = await self._http.post(TRAINS_LIST_URL, json=payload, headers=headers)
             except httpx.HTTPError as e:

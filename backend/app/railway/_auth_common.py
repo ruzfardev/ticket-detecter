@@ -43,6 +43,13 @@ COMMON_HEADERS = {
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/145.0.0.0 Safari/537.36"
     ),
+    # Client hints. A real Chrome 145 on Windows sends these with every
+    # request (the site's own calls carry sec-ch-ua*, seen 2026-12-17), so a
+    # Chrome/145 User-Agent without them is a mismatch. Keep the three in step
+    # with the User-Agent above.
+    "sec-ch-ua": '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"',
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": '"Windows"',
     "Accept": "application/json",
     "Accept-Language": "uz",
     "device-type": "BROWSER",
@@ -58,9 +65,16 @@ class AuthHeaders:
     csrf_token: str
     cookie_str: str
 
-    def as_headers(self) -> dict[str, str]:
+    def as_headers(self, referer: str | None = None) -> dict[str, str]:
+        """Headers for an authenticated call.
+
+        `referer` is the site page the call would come from; the browser sends
+        the current page's URL, so pass it when the page is known. Left out, the
+        login page from COMMON_HEADERS stays.
+        """
         return {
             **COMMON_HEADERS,
+            **({"Referer": referer} if referer else {}),
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.access_token}",
             "X-XSRF-TOKEN": self.csrf_token,
@@ -120,6 +134,19 @@ def headers_for(base_url: str) -> dict[str, str]:
     return {**COMMON_HEADERS, "Origin": base_url, "Referer": f"{base_url}/uz/auth/login"}
 
 
+def without_origin(headers: dict[str, str]) -> dict[str, str]:
+    """`headers` as a browser sends them on a same-origin GET.
+
+    A browser adds Origin to POSTs only; on a same-origin GET (csrf-token,
+    line-runner, order lists) there is none. Seen on the site, 2026-12-17.
+    """
+    return {k: v for k, v in headers.items() if k != "Origin"}
+
+
+# The page a train search is made from (language segment follows Accept-Language).
+TRAINS_PAGE_REFERER = f"{BASE_URL}/uz/pages/trains-page"
+
+
 async def login_flow(
     username: str, password: str, base_url: str = BASE_URL,
 ) -> LoginResult:
@@ -132,7 +159,7 @@ async def login_flow(
     async with httpx.AsyncClient(timeout=20, follow_redirects=False) as client:
         # Step 1: CSRF
         try:
-            r = await client.get(f"{base_url}/api/v1/csrf-token", headers=common)
+            r = await client.get(f"{base_url}/api/v1/csrf-token", headers=without_origin(common))
             r.raise_for_status()
         except httpx.HTTPError as e:
             raise RailwayUnavailable(f"csrf step failed: {e}")
@@ -153,7 +180,7 @@ async def login_flow(
         try:
             lr = await client.get(
                 f"{base_url}/api/v1/line-runner",
-                headers={**common, "X-XSRF-TOKEN": csrf_value,
+                headers={**without_origin(common), "X-XSRF-TOKEN": csrf_value,
                          "Cookie": "; ".join(f"{k}={v}" for k, v in cookies.items())},
             )
             for name, value in lr.cookies.items():

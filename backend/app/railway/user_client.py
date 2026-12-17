@@ -22,7 +22,7 @@ import httpx
 
 from app.core.errors import AppError, RailwayUnavailable, RateLimited
 from app.core.logging import logger
-from app.railway._auth_common import BASE_URL, CABINET_BASE_URL, headers_for
+from app.railway._auth_common import BASE_URL, CABINET_BASE_URL, headers_for, without_origin
 from app.railway.client import get_bucket  # shared TokenBucket (per IP, not per account)
 from app.railway.user_auth import (
     RailwayAccountRequired,
@@ -1158,8 +1158,10 @@ class RailwayUserClient:
         for attempt in (1, 2):
             await get_bucket().acquire()
             auth = await get_cabinet_auth(self._pool, self._user_id)
+            base = headers_for(CABINET_BASE_URL)
             headers = {
-                **headers_for(CABINET_BASE_URL),
+                # A browser sends Origin on POSTs only, not on same-origin GETs.
+                **(without_origin(base) if method == "GET" else base),
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {auth.access_token}",
                 "X-XSRF-TOKEN": auth.csrf_token,
