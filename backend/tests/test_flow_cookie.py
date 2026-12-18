@@ -160,3 +160,27 @@ async def test_a_429_starts_a_cooldown_without_further_calls():
     with pytest.raises(client_mod.RateLimited):
         await _search(c)
     assert len(fake.searches()) == 1
+
+
+async def test_429s_in_a_row_double_the_pause_and_success_resets_it(monkeypatch):
+    monkeypatch.setattr(client_mod.settings, "railway_cooldown_429", 300)
+    fake = FakeEticket(search_statuses=[429, 429, 429, 200])
+    c = _client(fake)
+    pauses = []
+    for _ in range(3):
+        with pytest.raises(client_mod.RateLimited):
+            await _search(c)
+        pauses.append(round(c._cooldown_until - time.monotonic()))
+        c._cooldown_until = 0.0                                  # pause over
+    assert pauses == [300, 600, 1200]
+    await _search(c)
+    assert c._cooldown_streak == 0
+
+
+async def test_the_pause_never_exceeds_an_hour(monkeypatch):
+    monkeypatch.setattr(client_mod.settings, "railway_cooldown_429", 300)
+    c = _client(FakeEticket(search_statuses=[429]))
+    c._cooldown_streak = 9
+    with pytest.raises(client_mod.RateLimited):
+        await _search(c)
+    assert c._cooldown_until - time.monotonic() <= client_mod.MAX_COOLDOWN_S

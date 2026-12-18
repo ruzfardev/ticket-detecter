@@ -69,9 +69,9 @@ class Settings(BaseSettings):
     watcher_free_interval_s: int = 30
     watcher_dedup_minutes: int = 30
     # Calls per second to eticket, shared by search and detail. Was 2.0; at
-    # that rate nonstop the server's IP got dropped (2026-12-17), and the
-    # same load would now land on the proxy's home IP.
-    watcher_rate_per_second: float = 1.0
+    # that rate nonstop the server's IP got dropped (2026-12-17). Through the
+    # home-IP proxy, 1.0 plus login bursts drew 429s within minutes (2026-12-18).
+    watcher_rate_per_second: float = 0.5
     # Routes polled side by side within one tick.
     watcher_group_concurrency: int = 4
     watcher_detail_jitter: float = 0.5

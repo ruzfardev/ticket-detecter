@@ -21,6 +21,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from app.core.config import settings
 from app.core.errors import RailwayUnavailable
+from app.core.logging import logger
 from app.railway.http import eticket_client, network_error
 
 # eticket's only working host. The old name, eticket.railway.uz, answers its
@@ -148,6 +149,26 @@ def without_origin(headers: dict[str, str]) -> dict[str, str]:
 TRAINS_PAGE_REFERER = f"{BASE_URL}/uz/pages/trains-page"
 
 
+class LoginCaptchaRequired(RailwayUnavailable):
+    """eticket's login wants a reCAPTCHA token, which only a person's browser
+    on eticket's own site can produce. Not the user's fault: their password is
+    not judged, so callers must not mark the account as broken."""
+
+    code = "eticket_login_captcha"
+
+
+# Since 2026-12-17 every login answers 400 "reCaptcha token is missing". Each
+# try is wasted traffic and a failed login on the user's eticket account, and
+# bursts of them got our egress IP rate-limited (429). After one such answer,
+# no login is attempted for this long (per process).
+CAPTCHA_PAUSE_S = 6 * 3600
+_captcha_pause_until = 0.0
+
+
+def _captcha_paused() -> bool:
+    return time.monotonic() < _captcha_pause_until
+
+
 async def login_flow(
     username: str, password: str, base_url: str = BASE_URL,
 ) -> LoginResult:
@@ -156,6 +177,9 @@ async def login_flow(
     Raises RailwayUnavailable on network/5xx; raises RuntimeError on 4xx
     (caller maps to a user-visible 'wrong credentials' error).
     """
+    global _captcha_pause_until
+    if _captcha_paused():
+        raise LoginCaptchaRequired("eticket login needs a captcha; not retrying yet")
     common = headers_for(base_url)
     async with eticket_client(timeout=20, follow_redirects=False) as client:
         # Step 1: CSRF
@@ -205,6 +229,10 @@ async def login_flow(
             )
         except httpx.HTTPError as e:
             raise await network_error("login step", e)
+        if r.status_code == 400 and "recaptcha" in r.text.lower():
+            _captcha_pause_until = time.monotonic() + CAPTCHA_PAUSE_S
+            logger.warning("railway_login_captcha_pause", hours=CAPTCHA_PAUSE_S // 3600)
+            raise LoginCaptchaRequired(f"eticket login needs a captcha: {r.text[:120]}")
         if r.status_code != 200:
             raise RuntimeError(f"railway login {r.status_code}: {r.text[:200]}")
 

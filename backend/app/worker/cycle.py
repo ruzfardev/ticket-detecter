@@ -191,6 +191,10 @@ async def _process_group(pool: asyncpg.Pool, g: asyncpg.Record) -> None:
     for idx, train in enumerate(trains):
         if not _any_sub_matches_train(subs, train.number):
             continue
+        # The search already says the train is full: its detail would only
+        # answer 204 (no seats). That was ~3 of every 4 calls we made.
+        if not any(c.free_seats > 0 for c in train.cars):
+            continue
         if idx > 0:
             await asyncio.sleep(settings.watcher_detail_jitter * random.uniform(0.7, 1.3))
 

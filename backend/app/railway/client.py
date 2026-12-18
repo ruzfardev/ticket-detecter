@@ -48,6 +48,9 @@ LINE_RUNNER_URL = f"{BASE_URL}/api/v1/line-runner"
 # A visitor session is renewed this often even when it still works, the way a
 # reloaded page would get a fresh one; a 401/403 renews it at once.
 SESSION_MAX_AGE_S = 20 * 60
+# Each 429 in a row doubles the pause (base: RAILWAY_COOLDOWN_429), up to this.
+# A flat 5 min kept poking a throttled IP and so kept it throttled.
+MAX_COOLDOWN_S = 3600
 
 # ---- Token bucket -----------------------------------------------------------
 
@@ -108,6 +111,7 @@ class RailwayClient:
         self._egress_down_until = 0.0            # monotonic; proxy retry time
         self._egress_reason = ""                 # the error that marked it down
         self._cooldown_until = 0.0               # monotonic; after a 429
+        self._cooldown_streak = 0                # 429s in a row
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -316,9 +320,14 @@ class RailwayClient:
 
     def _maybe_handle_status(self, r: httpx.Response) -> None:
         if r.status_code == 429:
-            self._cooldown_until = time.monotonic() + settings.railway_cooldown_429
-            logger.warning("railway_cooldown_set", seconds=settings.railway_cooldown_429)
+            self._cooldown_streak += 1
+            seconds = min(settings.railway_cooldown_429 * 2 ** (self._cooldown_streak - 1),
+                          MAX_COOLDOWN_S)
+            self._cooldown_until = time.monotonic() + seconds
+            logger.warning("railway_cooldown_set", seconds=seconds, streak=self._cooldown_streak)
             raise RateLimited("railway.uz returned 429")
+        if r.status_code < 400:
+            self._cooldown_streak = 0
         if r.status_code >= 500:
             raise RailwayUnavailable(f"railway.uz {r.status_code}")
         if r.status_code in (401, 403):
