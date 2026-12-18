@@ -163,8 +163,9 @@ class RailwayClient:
                 except httpx.HTTPError as e:
                     # A pooled connection the far end already closed ("Server
                     # disconnected"): one more try on a fresh connection.
+                    # The session's cookies are still good; only the socket died.
                     if attempt == 1 and isinstance(e, (httpx.RemoteProtocolError, httpx.ReadError)):
-                        self._session_at = None
+                        logger.info("railway_connection_dropped_retry", error=type(e).__name__)
                         continue
                     err = await network_error(short, e)
                     if isinstance(err, EgressDown):

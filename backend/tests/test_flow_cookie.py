@@ -118,8 +118,10 @@ async def test_a_dropped_connection_is_retried_once():
             raise httpx.RemoteProtocolError("Server disconnected", request=request)
         return fake(request)
 
-    await _search(_client(flaky))
+    c = _client(flaky)
+    await _search(c)
     assert len(fake.searches()) == 1
+    assert fake.sessions == 1        # same session: only the socket died
 
 
 async def test_while_the_proxy_is_down_calls_fail_fast_until_the_retry_time(monkeypatch):
