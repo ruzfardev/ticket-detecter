@@ -55,12 +55,23 @@ class Settings(BaseSettings):
     railway_username: str = ""
     railway_password: str = ""
 
+    # ---- eticket egress. eticket drops the prod server's IP (2026-12-17), so
+    # its traffic (and only its traffic) can go through a SOCKS5 proxy, e.g.
+    # socks5://user:pass@127.0.0.1:18080 = a reverse SSH tunnel to a machine
+    # on an Uzbek connection (ops/eticket-tunnel). Empty = connect directly.
+    eticket_proxy_url: str = ""
+    # While the proxy is unreachable, try it again this often (seconds).
+    eticket_egress_retry_s: int = 30
+
     # ---- Worker
     watcher_tick_seconds: int = 10
     watcher_premium_interval_s: int = 10
     watcher_free_interval_s: int = 30
     watcher_dedup_minutes: int = 30
-    watcher_rate_per_second: float = 2.0
+    # Calls per second to eticket, shared by search and detail. Was 2.0; at
+    # that rate nonstop the server's IP got dropped (2026-12-17), and the
+    # same load would now land on the proxy's home IP.
+    watcher_rate_per_second: float = 1.0
     # Routes polled side by side within one tick.
     watcher_group_concurrency: int = 4
     watcher_detail_jitter: float = 0.5

@@ -57,8 +57,10 @@ class SearchHealth:
         if self.alerted_at is None:
             if self.failed_since_ok and down >= self.fail_after_s:
                 self.alerted_at = now
+                hint = ("\nThe eticket tunnel is down: is the Mac awake and online? "
+                        "(ops/eticket-tunnel)" if "proxy" in self.reason else "")
                 return (f"⚠️ eticket train search has been failing for {int(down // 60)} min, "
-                        f"so no seat alerts can go out.\nLast error: {self.reason}")
+                        f"so no seat alerts can go out.\nLast error: {self.reason}{hint}")
         elif now - self.alerted_at >= self.repeat_s:
             self.alerted_at = now
             return (f"⚠️ still failing ({int(down // 60)} min). Last error: {self.reason}")

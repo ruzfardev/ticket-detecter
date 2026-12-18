@@ -24,6 +24,7 @@ from app.core.errors import RailwayUnavailable, RateLimited
 from app.core.logging import logger
 from app.db import get_pool
 from app.railway import get_client, seat_layout
+from app.railway.http import EgressDown
 from app.services import ops_alerts, seat_stats
 from app.services.subscription_service import load_seat_prefs
 from app.worker import matcher
@@ -48,11 +49,12 @@ async def run_cycle() -> None:
     # shared token bucket still caps the total call rate to eticket.
     sem = asyncio.Semaphore(max(1, settings.watcher_group_concurrency))
     rate_limited = False
+    egress_down = False
 
     async def _one(g: asyncpg.Record) -> None:
-        nonlocal rate_limited
+        nonlocal rate_limited, egress_down
         async with sem:
-            if rate_limited:
+            if rate_limited or egress_down:
                 return
             try:
                 await _process_group(pool, g)
@@ -61,6 +63,13 @@ async def run_cycle() -> None:
                 if not rate_limited:
                     logger.warning("worker_rate_limited_break")
                 rate_limited = True
+            except EgressDown as e:
+                # The proxy to eticket is down (the client logs it once and
+                # retries it every ETICKET_EGRESS_RETRY_S). Stop the tick and
+                # leave every route due, so they are all checked the moment it
+                # is back; the admins hear about it from search_health.
+                egress_down = True
+                ops_alerts.search_health.fail(str(e)[:200])
             except Exception as e:
                 logger.exception("worker_group_error", group=dict(g), error=str(e))
                 await _mark_polled(pool, g["id"], g["has_premium"])
@@ -120,6 +129,8 @@ async def _process_group(pool: asyncpg.Pool, g: asyncpg.Record) -> None:
 
     try:
         trains = await client.list_trains(g["dep_code"], g["arr_code"], date_iso)
+    except EgressDown:
+        raise
     except RailwayUnavailable as e:
         logger.warning("worker_list_unavailable",
                        group=g["id"], error=str(e))
@@ -188,6 +199,8 @@ async def _process_group(pool: asyncpg.Pool, g: asyncpg.Record) -> None:
                 g["dep_code"], g["arr_code"], date_iso,
                 train.number, train.train_id,
             )
+        except EgressDown:
+            raise
         except RailwayUnavailable as e:
             logger.warning("worker_detail_unavailable",
                            train=train.number, error=str(e))

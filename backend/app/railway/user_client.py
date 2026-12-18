@@ -23,6 +23,7 @@ import httpx
 from app.core.errors import AppError, RailwayUnavailable, RateLimited
 from app.core.logging import logger
 from app.railway._auth_common import BASE_URL, CABINET_BASE_URL, headers_for, without_origin
+from app.railway.http import eticket_client, network_error, proxy_url
 from app.railway.client import get_bucket  # shared TokenBucket (per IP, not per account)
 from app.railway.user_auth import (
     RailwayAccountRequired,
@@ -637,7 +638,8 @@ class EticketEvents:
         import websockets
         try:
             self._ws = await websockets.connect(
-                EVENTS_WS_URL, additional_headers=self._headers, open_timeout=15)
+                EVENTS_WS_URL, additional_headers=self._headers, open_timeout=15,
+                proxy=proxy_url())
             await self._ws.send(json.dumps({"group": self._group, "subscribe": 1}))
         except Exception as exc:
             raise RailwayUnavailable(f"eticket websocket: {exc}")
@@ -753,12 +755,12 @@ class RailwayUserClient:
         if extra_headers:
             headers = {**headers, **extra_headers}
         try:
-            async with httpx.AsyncClient(timeout=20, cookies=jar,
+            async with eticket_client(timeout=20, cookies=jar,
                                          follow_redirects=False) as http:
                 r = await http.post(url, json=payload, headers=headers)
                 jar.extract_cookies(r)   # persist Set-Cookie for the next call
         except httpx.HTTPError as e:
-            raise RailwayUnavailable(f"{url} network error: {e}")
+            raise await network_error(url, e)
         await self._handle_status(r, url, payment_errors=payment_errors)
         # 204 No Content / empty body — return empty dict to keep callers simple.
         body = (r.text or "").strip()
@@ -815,12 +817,12 @@ class RailwayUserClient:
         await get_bucket().acquire()
         jar, headers = await self._prepare()
         try:
-            async with httpx.AsyncClient(timeout=20, cookies=jar,
+            async with eticket_client(timeout=20, cookies=jar,
                                          follow_redirects=False) as http:
                 r = await http.post(url, json=payload, headers=headers)
                 jar.extract_cookies(r)
         except httpx.HTTPError as e:
-            raise RailwayUnavailable(f"{url} network error: {e}")
+            raise await network_error(url, e)
         await self._handle_status(r, url)
         return r.text
 
@@ -828,12 +830,12 @@ class RailwayUserClient:
         await get_bucket().acquire()
         jar, headers = await self._prepare()
         try:
-            async with httpx.AsyncClient(timeout=20, cookies=jar,
+            async with eticket_client(timeout=20, cookies=jar,
                                          follow_redirects=False) as http:
                 r = await http.get(url, headers=headers)
                 jar.extract_cookies(r)
         except httpx.HTTPError as e:
-            raise RailwayUnavailable(f"{url} network error: {e}")
+            raise await network_error(url, e)
         await self._handle_status(r, url)
         try:
             return r.json()
@@ -1169,13 +1171,13 @@ class RailwayUserClient:
                 **(extra_headers or {}),
             }
             try:
-                async with httpx.AsyncClient(timeout=30, follow_redirects=False) as http:
+                async with eticket_client(timeout=30, follow_redirects=False) as http:
                     if method == "GET":
                         r = await http.get(url, headers=headers)
                     else:
                         r = await http.post(url, json=payload, headers=headers)
             except httpx.HTTPError as e:
-                raise RailwayUnavailable(f"{url} network error: {e}")
+                raise await network_error(url, e)
             if r.status_code == 401 and attempt == 1:
                 drop_cabinet_session(self._user_id)
                 continue

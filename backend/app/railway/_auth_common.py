@@ -21,6 +21,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from app.core.config import settings
 from app.core.errors import RailwayUnavailable
+from app.railway.http import eticket_client, network_error
 
 # eticket's only working host. The old name, eticket.railway.uz, answers its
 # API with a 301 to this host or a 502 (seen from prod, 2026-12-03), so search,
@@ -156,13 +157,13 @@ async def login_flow(
     (caller maps to a user-visible 'wrong credentials' error).
     """
     common = headers_for(base_url)
-    async with httpx.AsyncClient(timeout=20, follow_redirects=False) as client:
+    async with eticket_client(timeout=20, follow_redirects=False) as client:
         # Step 1: CSRF
         try:
             r = await client.get(f"{base_url}/api/v1/csrf-token", headers=without_origin(common))
             r.raise_for_status()
         except httpx.HTTPError as e:
-            raise RailwayUnavailable(f"csrf step failed: {e}")
+            raise await network_error("csrf step", e)
 
         csrf_value = None
         cookies: dict[str, str] = {}
@@ -203,7 +204,7 @@ async def login_flow(
                 },
             )
         except httpx.HTTPError as e:
-            raise RailwayUnavailable(f"login step failed: {e}")
+            raise await network_error("login step", e)
         if r.status_code != 200:
             raise RuntimeError(f"railway login {r.status_code}: {r.text[:200]}")
 
